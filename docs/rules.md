@@ -1,8 +1,9 @@
 # rust-kit Rules
 
-> `kit-version: 0.1.0`
+> `kit-version: 0.2.0`
 
 이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
+동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md)를 참고하세요.
 요약본은 루트 [`AGENTS.md`](../AGENTS.md)에 두고, 상세 기준은 이 문서에서 관리합니다.
 
 ## 1. 도구별 역할 분리
@@ -51,6 +52,10 @@
   - `rust-prefer-expect-over-allow` (`WARNING`): `#[allow(clippy::...)]` 대신 `#[expect(clippy::..., reason = "...")]` 사용 유도
   - `rust-no-env-mutation` (`ERROR`): `std::env::set_var` / `remove_var` 금지
   - `rust-no-todo-comments` (`ERROR`): `TODO` / `FIXME` / `XXX` / `HACK` 주석 금지 (후속 작업은 이슈로 관리)
+  - `rust-no-bare-ignored-test` (`WARNING`): 사유 없는 `#[ignore]` 금지 (`#[ignore = "reason"]` 사용)
+- `ci-security.yml`
+  - `gha-script-injection` (`ERROR`): GitHub Actions `run:` 내 신뢰할 수 없는 `github.event.*` / `head_ref` 직접 보간 금지
+  - `gha-pull-request-target-checkout` (`ERROR`): `pull_request_target` 워크플로에서 PR head ref 체크아웃 금지
 
 새 룰을 추가하거나 수정할 때는 반드시 `.semgrep/tests/`에 `// ruleid:` / `// ok:` 케이스를 함께 작성합니다.
 

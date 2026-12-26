@@ -1,0 +1,17 @@
+# Semgrep rule test fixture for `.semgrep/rules/ci-security.yml`.
+# Excluded from normal scans via `.semgrepignore`.
+name: Test CI
+
+on:
+  pull_request:
+
+jobs:
+  bad:
+    runs-on: ubuntu-latest
+    steps:
+      # ruleid: gha-script-injection
+      - run: echo "${{ github.event.pull_request.title }}"
+      # ok: gha-script-injection
+      - run: echo "$PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}

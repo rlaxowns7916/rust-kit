@@ -1,17 +1,18 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.1.0`):
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.2.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
-For detailed policies and exception procedures, see `docs/rules.md`.
+For detailed policies and exception procedures, see `docs/rules.md` and `rules/guardrails.md`.
 
 ## Core Workflow
 
 1. Run `just check` before reporting work as complete (use `just build` / `just release` to verify before building).
-   - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` and explicitly note which external checks were skipped.
+   - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` (includes `guardrails`) and explicitly note which external checks were skipped.
 2. Optionally enable local Git hooks with `just install-hooks` (`.githooks/` warns and skips missing external CLIs; CI enforces all checks).
-3. When changing Semgrep rules under `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
-4. Format code with `just fmt` (`cargo fmt --all`).
+3. When changing rules under `rules/` or `.semgrep/rules/`, bump `.rust-kit-version`, add or update matching tests under `.semgrep/tests/`, and run `just semgrep-test`.
+4. To sync guardrails into another Rust repository, run `just sync-rules <target-repo-dir>` (`./scripts/sync-rules.sh`).
+5. Format code with `just fmt` (`cargo fmt --all`).
 
 ## Modular Crates (`crates/`)
 
