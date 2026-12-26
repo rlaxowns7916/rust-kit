@@ -1,0 +1,36 @@
+# template-version: 0.1.0
+rules:
+  - id: rust-prefer-expect-over-allow
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Prefer `#[expect(clippy::..., reason = "...")]` over `#[allow(clippy::...)]`
+      so suppressions include a justification and warn once they become stale.
+    metadata:
+      category: maintainability
+    pattern-regex: '#!?\[allow\(\s*clippy::'
+
+  - id: rust-no-env-mutation
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Mutating process environment variables (`set_var` / `remove_var`) is
+      thread-unsafe and unsound in multi-threaded runtimes (unsafe in Rust 2024).
+      Pass configuration explicitly instead.
+    metadata:
+      category: safety
+    pattern-either:
+      - pattern: std::env::set_var(...)
+      - pattern: std::env::remove_var(...)
+      - pattern: env::set_var(...)
+      - pattern: env::remove_var(...)
+
+  - id: rust-no-todo-comments
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Remove placeholder comments (`TODO`, `FIXME`, `XXX`, `HACK`) before
+      merging. Complete the work now or track follow-ups in an issue tracker.
+    metadata:
+      category: maintainability
+    pattern-regex: '(?://[/!]*|/\*+)\s*(TODO|FIXME|XXX|HACK)\b'

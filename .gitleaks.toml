@@ -1,0 +1,12 @@
+title = "rust-template gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude intentional test fixtures and build outputs"
+paths = [
+    '''^target/''',
+    '''^\.semgrep/tests/''',
+    '''^Cargo\.lock$''',
+]

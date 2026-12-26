@@ -1,0 +1,14 @@
+# Allow ergonomic assertions/panics strictly inside test code while keeping
+# production code paths safe and explicit.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+
+# Project-specific banned methods can be added here as the codebase grows.
+# Example:
+# disallowed-methods = [
+#     { path = "std::env::set_var", reason = "Not thread-safe in Rust 2024 / multi-threaded runtimes" },
+# ]
