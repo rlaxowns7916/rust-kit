@@ -24,7 +24,7 @@ impl Default for RuntimeConfig {
     fn default() -> Self {
         Self {
             worker_threads: None,
-            thread_name: String::from("kit-worker"),
+            thread_name: String::from("runtime-worker"),
             enable_io: true,
             enable_time: true,
         }

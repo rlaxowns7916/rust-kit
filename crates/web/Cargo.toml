@@ -1,5 +1,5 @@
 [package]
-name = "kit-web"
+name = "web"
 description = "Axum HTTP server starter with health endpoint, timeouts, tracing, and graceful shutdown."
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ publish.workspace = true
 [dependencies]
 axum.workspace = true
 http.workspace = true
-kit-runtime.workspace = true
+runtime.workspace = true
 tokio.workspace = true
 tower-http.workspace = true
 tracing.workspace = true

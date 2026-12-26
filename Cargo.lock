@@ -381,6 +381,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "http-client"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+]
+
+[[package]]
 name = "httparse"
 version = "1.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -646,39 +653,6 @@ dependencies = [
  "futures-util",
  "tokio",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "kit-http"
-version = "0.1.0"
-dependencies = [
- "reqwest",
-]
-
-[[package]]
-name = "kit-runtime"
-version = "0.1.0"
-dependencies = [
- "tokio",
-]
-
-[[package]]
-name = "kit-telemetry"
-version = "0.1.0"
-dependencies = [
- "tracing-subscriber",
-]
-
-[[package]]
-name = "kit-web"
-version = "0.1.0"
-dependencies = [
- "axum",
- "http",
- "kit-runtime",
- "tokio",
- "tower-http 0.7.1",
- "tracing",
 ]
 
 [[package]]
@@ -973,6 +947,13 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "runtime"
+version = "0.1.0"
+dependencies = [
+ "tokio",
 ]
 
 [[package]]
@@ -1291,6 +1272,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "telemetry"
+version = "0.1.0"
+dependencies = [
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -1645,6 +1633,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "web"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "http",
+ "runtime",
+ "tokio",
+ "tower-http 0.7.1",
+ "tracing",
 ]
 
 [[package]]

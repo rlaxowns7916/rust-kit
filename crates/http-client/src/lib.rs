@@ -6,7 +6,7 @@
 use std::fmt;
 use std::time::Duration;
 
-/// Re-exported [`reqwest::Client`] for callers that only depend on `kit-http`.
+/// Re-exported [`reqwest::Client`] for callers that only depend on `http-client`.
 pub use reqwest::Client;
 
 /// Default total request timeout.

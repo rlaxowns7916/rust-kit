@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/kit-runtime",
-    "crates/kit-telemetry",
-    "crates/kit-http",
-    "crates/kit-web",
+    "crates/runtime",
+    "crates/telemetry",
+    "crates/http-client",
+    "crates/web",
 ]
 
 [workspace.package]
@@ -16,10 +16,10 @@ publish = false
 
 [workspace.dependencies]
 # Internal starter crates
-kit-runtime = { path = "crates/kit-runtime" }
-kit-telemetry = { path = "crates/kit-telemetry" }
-kit-http = { path = "crates/kit-http" }
-kit-web = { path = "crates/kit-web" }
+runtime = { path = "crates/runtime" }
+telemetry = { path = "crates/telemetry" }
+http-client = { path = "crates/http-client" }
+web = { path = "crates/web" }
 
 # Shared external dependencies (pinned across workspace; pure-Rust TLS via rustls)
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "net", "time", "signal", "sync"] }

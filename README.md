@@ -1,16 +1,16 @@
 # rust-kit
 
 개인/내부용 private **모듈형 Rust Starter Kit** 저장소입니다.
-Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용 가능한 **`kit-*` 크레이트**를 한 곳에 모아두고, 새 프로젝트를 시작할 때 필요한 모듈만 골라 사용합니다.
+Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용 가능한 **공용 크레이트**를 한 곳에 모아두고, 새 프로젝트를 시작할 때 필요한 모듈만 골라 사용합니다.
 
-## 포함된 starter 크레이트 (`crates/`)
+## 포함된 크레이트 (`crates/`)
 
 | 크레이트 | 용도 | 주요 의존성 |
 | :--- | :--- | :--- |
-| **`kit-runtime`** | no-panic `tokio` 멀티스레드 런타임 빌더 (`#[tokio::main]` 미사용) + graceful shutdown (`Ctrl+C`, Unix `SIGTERM`) | `tokio` (최소 feature) |
-| **`kit-telemetry`** | `tracing` 구조화 로깅 초기화 (`RUST_LOG` + `Pretty` / `Json`) | `tracing-subscriber` |
-| **`kit-http`** | `rustls` 기반, 0이 아닌 timeout 필수 `reqwest::Client` 빌더 | `reqwest` (`rustls`, `http2`, `charset`, `json`) |
-| **`kit-web`** | `axum` 서버 스타터 (`/healthz`, HTTP tracing, request timeout, graceful shutdown) | `axum`, `tower-http`, `kit-runtime`, `tokio`, `tracing` |
+| **`runtime`** | no-panic `tokio` 멀티스레드 런타임 빌더 (`#[tokio::main]` 미사용) + graceful shutdown (`Ctrl+C`, Unix `SIGTERM`) | `tokio` (최소 feature) |
+| **`telemetry`** | `tracing` 구조화 로깅 초기화 (`RUST_LOG` + `Pretty` / `Json`) | `tracing-subscriber` |
+| **`http-client`** | `rustls` 기반, 0이 아닌 timeout 필수 `reqwest::Client` 빌더 | `reqwest` (`rustls`, `http2`, `charset`, `json`) |
+| **`web`** | `axum` 서버 스타터 (`/healthz`, HTTP tracing, request timeout, graceful shutdown) | `axum`, `tower-http`, `runtime`, `tokio`, `tracing` |
 
 ## 포함된 표준 규칙·도구
 
@@ -29,14 +29,14 @@ Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용
 프로젝트 성격에 맞게 아래 파일들을 새 저장소로 복사합니다:
 `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.semgrep/`, `justfile`, `.githooks/`, `.github/workflows/ci.yml`, `AGENTS.md`
 
-### 2. 필요한 `kit-*` 크레이트만 의존성 추가
+### 2. 필요한 크레이트만 의존성 추가
 예시 (WebApp):
 
 ```toml
 [dependencies]
-kit-runtime = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
-kit-telemetry = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
-kit-web = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
+runtime = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
+telemetry = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
+web = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
 ```
 
 > private Git 의존성을 사용할 때는 소비자 저장소의 `deny.toml` `[sources].allow-git`에 `https://github.com/rlaxowns7916/rust-kit`을 추가하고, CI에서 private repo 접근 토큰/Deploy Key를 설정하세요.

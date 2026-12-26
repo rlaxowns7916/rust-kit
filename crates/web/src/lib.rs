@@ -57,7 +57,7 @@ pub enum Error {
     /// Server exited with an I/O error.
     Serve(std::io::Error),
     /// Graceful shutdown signal listener failed.
-    Shutdown(kit_runtime::Error),
+    Shutdown(runtime::Error),
 }
 
 impl fmt::Display for Error {
@@ -154,7 +154,7 @@ pub async fn serve(config: &ServerConfig, app_routes: Router) -> Result<(), Erro
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
     let signal_task = tokio::spawn(async move {
-        let result = kit_runtime::shutdown_signal().await;
+        let result = runtime::shutdown_signal().await;
         if shutdown_tx.send(()).is_err() {
             tracing::debug!("HTTP server stopped before shutdown signal fired");
         }

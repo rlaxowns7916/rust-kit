@@ -15,10 +15,10 @@ For detailed policies and exception procedures, see `docs/rules.md`.
 
 ## Modular Crates (`crates/`)
 
-- `kit-runtime`: No-panic multi-threaded `tokio` runtime builder and graceful shutdown signal (`Ctrl+C` / `SIGTERM`).
-- `kit-telemetry`: `tracing` subscriber setup (`RUST_LOG` + `Pretty`/`Json`).
-- `kit-http`: `reqwest` client builder backed by `rustls` with mandatory non-zero timeouts.
-- `kit-web`: `axum` server starter (`/healthz`, HTTP tracing, request timeout, graceful shutdown).
+- `runtime`: No-panic multi-threaded `tokio` runtime builder and graceful shutdown signal (`Ctrl+C` / `SIGTERM`).
+- `telemetry`: `tracing` subscriber setup (`RUST_LOG` + `Pretty`/`Json`).
+- `http-client`: `reqwest` client builder backed by `rustls` with mandatory non-zero timeouts.
+- `web`: `axum` server starter (`/healthz`, HTTP tracing, request timeout, graceful shutdown).
 - Keep each starter crate focused, minimal, and free of unrelated dependencies. Inherit workspace metadata and lints (`[lints] workspace = true`).
 
 ## Non-Negotiable Rules

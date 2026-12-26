@@ -93,7 +93,7 @@ mod tests {
 
     #[test]
     fn build_filter_accepts_valid_directive() {
-        let filter = build_filter("info,kit_telemetry=debug");
+        let filter = build_filter("info,telemetry=debug");
         assert!(filter.is_ok());
     }
 

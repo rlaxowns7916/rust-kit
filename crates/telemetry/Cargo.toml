@@ -1,5 +1,5 @@
 [package]
-name = "kit-telemetry"
+name = "telemetry"
 description = "Structured tracing subscriber initialization for Rust services and tools."
 version.workspace = true
 edition.workspace = true
