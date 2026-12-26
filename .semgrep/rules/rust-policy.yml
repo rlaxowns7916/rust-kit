@@ -2,10 +2,10 @@
 rules:
   - id: rust-prefer-expect-over-allow
     languages: [rust]
-    severity: WARNING
+    severity: ERROR
     message: >
-      Prefer `#[expect(clippy::..., reason = "...")]` over `#[allow(clippy::...)]`
-      so suppressions include a justification and warn once they become stale.
+      Do not use `#[allow(clippy::...)]`. Fix the root cause instead, or use
+      `#[expect(clippy::..., reason = "...")]` only where explicitly permitted.
     metadata:
       category: maintainability
     pattern-regex: '#!?\[allow\(\s*clippy::'

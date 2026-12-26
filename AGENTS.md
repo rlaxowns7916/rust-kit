@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.2.0`):
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.3.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
 For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, and `rules/error-handling.md`.
@@ -16,7 +16,7 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 
 ## Modular Crates (`crates/`)
 
-- `runtime`: No-panic multi-threaded `tokio` runtime builder and graceful shutdown signal (`Ctrl+C` / `SIGTERM`).
+- `runtime`: No-panic multi-threaded `tokio` runtime builder, graceful shutdown signal (`Ctrl+C` / `SIGTERM`), and isolated task boundary helpers (`join_isolated`, `spawn_isolated`, `spawn_blocking_isolated`).
 - `telemetry`: OpenTelemetry (W3C `TraceContextPropagator`) + `tracing` subscriber setup (`RUST_LOG`, `Pretty`/`Json`, optional `otlp` feature).
 - `http-client`: `reqwest` client builder backed by `rustls`, mandatory non-zero timeouts, and W3C `traceparent`/`tracestate` outbound injection (`inject_trace_context`, `with_trace_context`).
 - `web`: `axum` server starter (`/healthz`, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
@@ -24,10 +24,9 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 
 ## Non-Negotiable Rules
 
-- **No silent lint bypass**: Do not edit `Cargo.toml [workspace.lints]`, `clippy.toml`, `rustfmt.toml`, `deny.toml`, `.gitleaks.toml`, or `.semgrep/` to make failing checks pass without explicit user approval.
-- **Clippy suppressions**: Never add `#[allow(clippy::...)]`. Use `#[expect(clippy::..., reason = "...")]` on the narrowest scope possible.
-- **Semgrep suppressions**: Must include rule ID and reason: `// nosemgrep: <rule-id> -- <reason>`.
-- **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `assert*!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, `std::process::exit()`, `std::process::abort()`, or `std::panic::catch_unwind()` in production code. Use `.get(...)`, `Result`/`?`, and `TryFrom`. (Tests are relaxed via `clippy.toml` and `#[expect(clippy::disallowed_macros, reason = "...")]` except `todo!()`/`unimplemented!()`.)
+- **No silent lint bypass**: Do not edit `Cargo.toml [workspace.lints]`, `clippy.toml`, `rustfmt.toml`, `deny.toml`, `.gitleaks.toml`, or `.semgrep/` to make failing checks pass without explicit user approval. Production Clippy runs with `-F` (`forbid`) and Semgrep runs with `--disable-nosem`, so code-level suppressions cannot bypass them.
+- **Clippy suppressions**: Never add `#[allow(clippy::...)]` (enforced as Semgrep `ERROR`). Use `#[expect(clippy::..., reason = "...")]` only where permitted (e.g., `disallowed_macros` in unit tests).
+- **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `assert*!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, `std::process::exit()`, `std::process::abort()`, `std::panic::catch_unwind()`, or `std::panic::AssertUnwindSafe` in production code. Use `.get(...)`, `Result`/`?`, `TryFrom`, and `runtime::spawn_isolated` / `spawn_blocking_isolated` for third-party panic isolation.
 - **No placeholders**: Do not leave `todo!()`, `unimplemented!()`, `dbg!()`, or `TODO`/`FIXME`/`XXX`/`HACK` comments in code. Track follow-ups in issues instead.
 - **Output**: Use `tracing`/structured logging in libraries and services. Restrict `println!`/`eprintln!` to CLI entrypoints with explicit `#[expect(..., reason = "...")]`.
 - **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) returning `Result` for expected failures, `Option` for normal absence, inspect `JoinError::is_panic()` at async task boundaries for third-party panics, and log/fix unexpected panics instead of swallowing them. Return `ExitCode` or `Result` from `main`. (See `rules/error-handling.md`.)

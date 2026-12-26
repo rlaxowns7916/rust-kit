@@ -38,7 +38,28 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Clippy (production forbid gate)
+        run: >-
+          cargo clippy --workspace --lib --bins --all-features -- -D warnings
+          -F clippy::disallowed_methods
+          -F clippy::disallowed_macros
+          -F clippy::disallowed_types
+          -F clippy::unwrap_used
+          -F clippy::expect_used
+          -F clippy::panic
+          -F clippy::panic_in_result_fn
+          -F clippy::unwrap_in_result
+          -F clippy::unreachable
+          -F clippy::todo
+          -F clippy::unimplemented
+          -F clippy::indexing_slicing
+          -F clippy::string_slice
+          -F clippy::fallible_impl_from
+          -F clippy::get_unwrap
+          -F clippy::dbg_macro
+          -F clippy::exit
+      - name: Clippy (tests)
+        run: cargo clippy --workspace --tests --all-features -- -D warnings
 
   test:
     name: Test
@@ -67,8 +88,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test custom Semgrep rules
         run: semgrep --test --config .semgrep/rules .semgrep/tests
-      - name: Scan repository with local rules
-        run: semgrep scan --config .semgrep/rules --error --metrics=off .
+      - name: Scan repository with local rules (nosemgrep disabled)
+        run: semgrep scan --config .semgrep/rules --disable-nosem --error --metrics=off .
 
   gitleaks:
     name: Secret Scan (gitleaks)

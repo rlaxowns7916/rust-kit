@@ -1,6 +1,6 @@
 # rust-kit Rules
 
-> `kit-version: 0.2.0`
+> `kit-version: 0.3.0`
 
 이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
 동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md)를 참고하세요.
@@ -26,8 +26,9 @@
   - `unsafe_code = "forbid"` (FFI 등 불가피한 경우에만 별도 크레이트 분리 및 합의 후 완화)
   - `clippy::correctness = "deny"`
   - `unwrap_used`, `expect_used`, `unwrap_in_result`, `panic`, `panic_in_result_fn`, `unreachable`, `todo`, `unimplemented`, `dbg_macro`, `exit`
-  - `disallowed_methods` (`clippy.toml`): `std::process::abort`, `std::process::exit`, `std::panic::catch_unwind` 금지
-    - `catch_unwind` 금지 사유: `runtime`(`tokio`) 기반 네트워크 앱은 태스크 패닉을 Tokio가 이미 격리 처리하며, CLI는 패닉을 삼키기보다 즉시 종료(fail-fast)하는 편이 낫기 때문
+  - `disallowed_methods` (`clippy.toml`): `std::process::abort`, `std::process::exit`, `std::panic::catch_unwind` 금지 (외부 라이브러리 패닉은 `runtime::spawn_isolated` / `spawn_blocking_isolated`로 격리)
+  - `disallowed_types` (`clippy.toml`): `std::panic::AssertUnwindSafe` 금지
+  - 프로덕션(`--lib --bins`) Clippy 실행 시 `-F`(`forbid`)로 강제하여 `#[allow]`/`#[expect]` 우회를 차단합니다.
   - `disallowed_macros` (`clippy.toml`): 프로덕션 `assert*!` / `debug_assert*!` 금지 (테스트 모듈은 `#[expect(clippy::disallowed_macros, reason = "...")]`로 허용)
   - `indexing_slicing`, `string_slice`, `get_unwrap`, `fallible_impl_from` (`x[i]`, `&s[a..b]` 대신 `.get(...)` / `TryFrom` 강제)
   - `await_holding_lock`, `let_underscore_must_use`, `unused_must_use`
@@ -42,7 +43,7 @@
 
 ### 2.2 Semgrep (`.semgrep/rules/`)
 
-외부 SaaS로 코드를 전송하지 않도록 로컬 룰만 `--metrics=off`로 실행합니다.
+외부 SaaS로 코드를 전송하지 않도록 로컬 룰만 `--metrics=off --disable-nosem`으로 실행합니다 (`// nosemgrep` 우회 비활성화).
 
 - `rust-security.yml`
   - `rust-shell-command-injection` (`ERROR`): `sh`/`bash`/`zsh -c` 쉘 호출 금지
@@ -52,7 +53,7 @@
   - `rust-weak-hash` (`WARNING`): `Md5` / `Sha1` 사용 경고
   - `rust-http-client-no-timeout` (`WARNING`): 타임아웃 없는 `reqwest::Client::new()` 경고
 - `rust-policy.yml`
-  - `rust-prefer-expect-over-allow` (`WARNING`): `#[allow(clippy::...)]` 대신 `#[expect(clippy::..., reason = "...")]` 사용 유도
+  - `rust-prefer-expect-over-allow` (`ERROR`): `#[allow(clippy::...)]` 금지
   - `rust-no-env-mutation` (`ERROR`): `std::env::set_var` / `remove_var` 금지
   - `rust-no-todo-comments` (`ERROR`): `TODO` / `FIXME` / `XXX` / `HACK` 주석 금지 (후속 작업은 이슈로 관리)
   - `rust-no-bare-ignored-test` (`WARNING`): 사유 없는 `#[ignore]` 금지 (`#[ignore = "reason"]` 사용)

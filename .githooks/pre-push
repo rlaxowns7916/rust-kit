@@ -10,8 +10,28 @@ echo "[pre-push] Verifying guardrails..."
 echo "[pre-push] Checking Rust formatting..."
 cargo fmt --all -- --check
 
-echo "[pre-push] Running Clippy..."
-cargo clippy --workspace --all-targets --all-features -- -D warnings
+echo "[pre-push] Running Clippy (production forbid gate)..."
+cargo clippy --workspace --lib --bins --all-features -- -D warnings \
+    -F clippy::disallowed_methods \
+    -F clippy::disallowed_macros \
+    -F clippy::disallowed_types \
+    -F clippy::unwrap_used \
+    -F clippy::expect_used \
+    -F clippy::panic \
+    -F clippy::panic_in_result_fn \
+    -F clippy::unwrap_in_result \
+    -F clippy::unreachable \
+    -F clippy::todo \
+    -F clippy::unimplemented \
+    -F clippy::indexing_slicing \
+    -F clippy::string_slice \
+    -F clippy::fallible_impl_from \
+    -F clippy::get_unwrap \
+    -F clippy::dbg_macro \
+    -F clippy::exit
+
+echo "[pre-push] Running Clippy (tests)..."
+cargo clippy --workspace --tests --all-features -- -D warnings
 
 echo "[pre-push] Running tests..."
 cargo test --workspace --all-features
@@ -26,8 +46,8 @@ fi
 if command -v semgrep >/dev/null 2>&1; then
     echo "[pre-push] Testing custom Semgrep rules..."
     semgrep --test --config .semgrep/rules .semgrep/tests
-    echo "[pre-push] Running Semgrep scan..."
-    semgrep scan --config .semgrep/rules --error --metrics=off .
+    echo "[pre-push] Running Semgrep scan (nosemgrep disabled)..."
+    semgrep scan --config .semgrep/rules --disable-nosem --error --metrics=off .
 else
     echo "[pre-push] WARN: semgrep not installed; skipping local Semgrep scan (enforced by CI)." >&2
 fi
