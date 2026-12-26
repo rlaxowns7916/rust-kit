@@ -27,6 +27,7 @@
   - `clippy::correctness = "deny"`
   - `unwrap_used`, `expect_used`, `unwrap_in_result`, `panic`, `panic_in_result_fn`, `unreachable`, `todo`, `unimplemented`, `dbg_macro`, `exit`
   - `disallowed_methods` (`clippy.toml`): `std::process::abort`, `std::process::exit`, `std::panic::catch_unwind` 금지
+    - `catch_unwind` 금지 사유: `runtime`(`tokio`) 기반 네트워크 앱은 태스크 패닉을 Tokio가 이미 격리 처리하며, CLI는 패닉을 삼키기보다 즉시 종료(fail-fast)하는 편이 낫기 때문
   - `disallowed_macros` (`clippy.toml`): 프로덕션 `assert*!` / `debug_assert*!` 금지 (테스트 모듈은 `#[expect(clippy::disallowed_macros, reason = "...")]`로 허용)
   - `indexing_slicing`, `string_slice`, `get_unwrap`, `fallible_impl_from` (`x[i]`, `&s[a..b]` 대신 `.get(...)` / `TryFrom` 강제)
   - `await_holding_lock`, `let_underscore_must_use`, `unused_must_use`
