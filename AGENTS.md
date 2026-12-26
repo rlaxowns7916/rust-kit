@@ -1,6 +1,8 @@
 # AGENTS.md
 
-This repository uses the private Rust Template (`template-version: 0.1.0`).
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.1.0`):
+standard Rust quality/security rules plus modular starter crates that other
+projects and agents pick from on demand.
 For detailed policies and exception procedures, see `docs/rules.md`.
 
 ## Core Workflow
@@ -11,12 +13,13 @@ For detailed policies and exception procedures, see `docs/rules.md`.
 3. When changing Semgrep rules under `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
 4. Format code with `just fmt` (`cargo fmt --all`).
 
-## Architecture Boundaries
+## Modular Crates (`crates/`)
 
-- `crates/core`: pure domain types and business logic. Do not introduce CLI, HTTP, or database I/O here.
-- `crates/app`: binary entrypoint and edge adapters (args, stdout/stderr, exit codes).
-- Add new crates under `crates/` and inherit workspace metadata and lints (`[lints] workspace = true`).
-- Keep dependency direction one-way (edge/adapters -> domain/core).
+- `kit-runtime`: No-panic multi-threaded `tokio` runtime builder and graceful shutdown signal (`Ctrl+C` / `SIGTERM`).
+- `kit-telemetry`: `tracing` subscriber setup (`RUST_LOG` + `Pretty`/`Json`).
+- `kit-http`: `reqwest` client builder backed by `rustls` with mandatory non-zero timeouts.
+- `kit-web`: `axum` server starter (`/healthz`, HTTP tracing, request timeout, graceful shutdown).
+- Keep each starter crate focused, minimal, and free of unrelated dependencies. Inherit workspace metadata and lints (`[lints] workspace = true`).
 
 ## Non-Negotiable Rules
 
@@ -26,6 +29,6 @@ For detailed policies and exception procedures, see `docs/rules.md`.
 - **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, or `std::process::exit()` in production code. Use `.get(...)`, `Result`/`?`, and `TryFrom`. (Tests are relaxed via `clippy.toml` except `todo!()`/`unimplemented!()`.)
 - **No placeholders**: Do not leave `todo!()`, `unimplemented!()`, `dbg!()`, or `TODO`/`FIXME`/`XXX`/`HACK` comments in code. Track follow-ups in issues instead.
 - **Output**: Use `tracing`/structured logging in libraries and services. Restrict `println!`/`eprintln!` to CLI entrypoints with explicit `#[expect(..., reason = "...")]`.
-- **Errors**: Prefer typed errors (e.g., domain enums implementing `std::error::Error`) in library crates and return `ExitCode` or `Result` from `main`.
-- **Dependencies**: Prefer pure-Rust TLS (`rustls` over `openssl`). Pin shared versions under `[workspace.dependencies]`. No wildcard (`*`) versions.
+- **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) in library crates and return `ExitCode` or `Result` from `main`.
+- **Dependencies**: Prefer pure-Rust TLS (`rustls` over `openssl`). Pin shared versions under `[workspace.dependencies]`. No wildcard (`*`) versions. Avoid `tokio` `full` feature bundles.
 - **Secrets**: Never commit tokens, API keys, `.env`, or credentials.

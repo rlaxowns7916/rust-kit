@@ -1,0 +1,22 @@
+[package]
+name = "kit-web"
+description = "Axum HTTP server starter with health endpoint, timeouts, tracing, and graceful shutdown."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+http.workspace = true
+kit-runtime.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "io-util"] }
+
+[lints]
+workspace = true

@@ -1,8 +1,8 @@
-# Rust Template Rules
+# rust-kit Rules
 
-> `template-version: 0.1.0`
+> `kit-version: 0.1.0`
 
-이 문서는 이 템플릿에서 파생되는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
+이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
 요약본은 루트 [`AGENTS.md`](../AGENTS.md)에 두고, 상세 기준은 이 문서에서 관리합니다.
 
 ## 1. 도구별 역할 분리
