@@ -22,9 +22,29 @@ fmt:
 fmt-check:
     cargo fmt --all -- --check
 
-# Run Clippy strictly across all workspace targets and features
+# Run strict zero-review Clippy gate:
+# - Production (--lib --bins): -F (forbid) prevents #[allow]/#[expect] bypasses
+# - Tests (--tests): -D warnings (test modules may #[expect(clippy::disallowed_macros)])
 lint:
-    cargo clippy --workspace --all-targets --all-features -- -D warnings
+    cargo clippy --workspace --lib --bins --all-features -- -D warnings \
+        -F clippy::disallowed_methods \
+        -F clippy::disallowed_macros \
+        -F clippy::disallowed_types \
+        -F clippy::unwrap_used \
+        -F clippy::expect_used \
+        -F clippy::panic \
+        -F clippy::panic_in_result_fn \
+        -F clippy::unwrap_in_result \
+        -F clippy::unreachable \
+        -F clippy::todo \
+        -F clippy::unimplemented \
+        -F clippy::indexing_slicing \
+        -F clippy::string_slice \
+        -F clippy::fallible_impl_from \
+        -F clippy::get_unwrap \
+        -F clippy::dbg_macro \
+        -F clippy::exit
+    cargo clippy --workspace --tests --all-features -- -D warnings
 
 # Run all workspace tests
 test:
@@ -34,9 +54,9 @@ test:
 deny:
     cargo deny check
 
-# Run local Semgrep security and policy rules (no cloud upload)
+# Run local Semgrep security and policy rules (no cloud upload, nosemgrep disabled)
 semgrep:
-    semgrep scan --config .semgrep/rules --error --metrics=off .
+    semgrep scan --config .semgrep/rules --disable-nosem --error --metrics=off .
 
 # Run Semgrep unit tests for custom rules
 semgrep-test:

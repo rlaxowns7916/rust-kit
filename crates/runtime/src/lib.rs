@@ -92,6 +92,93 @@ where
     Ok(runtime.block_on(future))
 }
 
+/// Errors produced when awaiting an isolated Tokio task boundary.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TaskError {
+    /// The spawned task panicked; contains the extracted panic payload message.
+    Panic(String),
+    /// The spawned task was cancelled before completing.
+    Cancelled,
+}
+
+impl TaskError {
+    /// Returns `true` if the task failed due to a panic.
+    #[must_use]
+    pub const fn is_panic(&self) -> bool {
+        matches!(self, Self::Panic(_))
+    }
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Panic(message) => write!(f, "task panicked: {message}"),
+            Self::Cancelled => f.write_str("task was cancelled"),
+        }
+    }
+}
+
+impl std::error::Error for TaskError {}
+
+fn panic_payload_message(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(msg) = payload.downcast_ref::<&str>() {
+        return String::from(*msg);
+    }
+    if let Some(msg) = payload.downcast_ref::<String>() {
+        return msg.clone();
+    }
+    String::from("non-string panic payload")
+}
+
+/// Awaits a [`tokio::task::JoinHandle`], converting panics and cancellations
+/// into a typed [`TaskError`] via [`tokio::task::JoinError::is_panic`].
+///
+/// # Errors
+///
+/// Returns [`TaskError::Panic`] if the task panicked, or
+/// [`TaskError::Cancelled`] if it was cancelled.
+pub async fn join_isolated<T>(handle: tokio::task::JoinHandle<T>) -> Result<T, TaskError> {
+    match handle.await {
+        Ok(value) => Ok(value),
+        Err(join_err) if join_err.is_panic() => {
+            let payload = join_err.into_panic();
+            Err(TaskError::Panic(panic_payload_message(payload.as_ref())))
+        }
+        Err(_) => Err(TaskError::Cancelled),
+    }
+}
+
+/// Runs an async `future` inside a Tokio task boundary so any third-party
+/// panic is isolated and returned as [`TaskError::Panic`].
+///
+/// # Errors
+///
+/// Returns [`TaskError::Panic`] if the task panicked, or
+/// [`TaskError::Cancelled`] if it was cancelled.
+pub async fn spawn_isolated<F, T>(future: F) -> Result<T, TaskError>
+where
+    F: Future<Output = T> + Send + 'static,
+    T: Send + 'static,
+{
+    join_isolated(tokio::spawn(future)).await
+}
+
+/// Runs a blocking closure (such as a synchronous third-party library call) on
+/// Tokio's blocking pool so panics are isolated as [`TaskError::Panic`] without
+/// calling `std::panic::catch_unwind` in application code.
+///
+/// # Errors
+///
+/// Returns [`TaskError::Panic`] if the closure panicked, or
+/// [`TaskError::Cancelled`] if the task was cancelled.
+pub async fn spawn_blocking_isolated<F, T>(func: F) -> Result<T, TaskError>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
+    join_isolated(tokio::task::spawn_blocking(func)).await
+}
+
 /// Waits for a process termination signal (`Ctrl+C`, and `SIGTERM` on Unix).
 ///
 /// # Errors
@@ -134,5 +221,43 @@ mod tests {
 
         let result = run(&config, async { 40_u32 + 2_u32 }).expect("runtime should succeed");
         assert_eq!(result, 42);
+    }
+
+    #[tokio::test]
+    async fn spawn_isolated_captures_task_panic() {
+        let err = spawn_isolated(async {
+            panic!("boom from async dependency");
+        })
+        .await
+        .expect_err("panicking task should return Err");
+
+        assert!(err.is_panic());
+        assert_eq!(
+            err,
+            TaskError::Panic(String::from("boom from async dependency"))
+        );
+    }
+
+    #[tokio::test]
+    async fn spawn_blocking_isolated_captures_sync_panic() {
+        let err = spawn_blocking_isolated(|| -> u32 {
+            panic!("boom from sync dependency");
+        })
+        .await
+        .expect_err("panicking blocking task should return Err");
+
+        assert!(err.is_panic());
+        assert_eq!(
+            err,
+            TaskError::Panic(String::from("boom from sync dependency"))
+        );
+    }
+
+    #[tokio::test]
+    async fn spawn_blocking_isolated_returns_ok_value() {
+        let value = spawn_blocking_isolated(|| 21_u32 * 2_u32)
+            .await
+            .expect("normal blocking task should succeed");
+        assert_eq!(value, 42);
     }
 }
