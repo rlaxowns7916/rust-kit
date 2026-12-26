@@ -1,0 +1,23 @@
+# Async & Concurrency Policy
+
+> `kit-version: 0.4.0`
+
+Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/)의 비동기 원칙(`M-ASYNC-FN`, `M-ASYNC-STACK-SIZE`)을 `rust-kit`의 no-panic 기준에 맞춰 정리한 규칙입니다.
+
+## 비동기 패턴 선택 기준
+
+| 상황 | 사용 패턴 | 핵심 주의사항 |
+| :--- | :--- | :--- |
+| 호출한 쪽에 결과가 필요 | `.await?` | 가장 단순한 순차 대기 우선 |
+| 두 비동기 작업 중 먼저 끝난 것만 필요 | `tokio::select!` | **취소 안전성(cancellation safety)** 확인 — 진 branch의 future는 즉시 drop됨 |
+| 독립 I/O 2개 모두 필요 | `tokio::join!` / `tokio::try_join!` | 모두 `Result`를 반환하면 `try_join!` 우선 (하나라도 실패 시 조기 반환) |
+| CPU 연산 / 블로킹 라이브러리 병렬 실행 | `tokio::task::spawn_blocking` + `join!` | Tokio 워커 스레드 블로킹 금지 + `runtime::spawn_blocking_isolated` / `JoinError::is_panic()` 사용 |
+| 여러 자식 task 생성 및 결과 수집 | `tokio::task::JoinSet` + `join_next().await` | `Vec<JoinHandle>` 대신 `JoinSet` 사용 (drop 시 남은 자식 태스크 자동 abort) + 각 결과의 `is_panic()` 확인 |
+
+## 핵심 원칙
+
+1. **`M-ASYNC-FN`**: 공개 비동기 API는 트레이트 제약이나 스택 크기 최적화가 필요한 경우를 제외하면 `fn -> impl Future`보다 `async fn`을 우선합니다.
+2. **`M-ASYNC-STACK-SIZE`**: 핫 패스의 큰 future는 `Box::pin` 또는 하위 함수 분리로 스택/task 크기를 줄입니다.
+3. **워커 스레드 블로킹 금지**: 무거운 CPU 계산, `std::fs`, 동기 네트워크/파서 호출은 `runtime::spawn_blocking_isolated`로 분리합니다.
+4. **락 경계**: `.await`를 넘어 동기 락(`std::sync::MutexGuard` 등)을 보유하지 않습니다 (`clippy::await_holding_lock = "deny"`).
+5. **태스크 패닉 격리**: `spawn` / `spawn_blocking` / `JoinSet` 경계에서는 항상 `JoinError::is_panic()` (또는 `runtime::join_isolated`)으로 패닉을 감지하고 구조화 로그로 기록합니다. ([`error-handling.md`](error-handling.md) 참조)

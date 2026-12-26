@@ -1,6 +1,6 @@
 # Error Handling & Panic Policy
 
-> `kit-version: 0.3.0`
+> `kit-version: 0.4.0`
 
 이 문서는 **사람 코드 리뷰 없이 컴파일·CI 피드백만으로 강제되는** 에러/패닉 처리 원칙을 정의합니다.
 
