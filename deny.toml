@@ -45,6 +45,9 @@ ignore = true
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# Allow internal workspace path dependencies (`publish = false`) without
+# redundant `version` fields while keeping external `*` wildcards denied.
+allow-wildcard-paths = true
 highlight = "all"
 deny = [
     { crate = "openssl", use-instead = "rustls" },
