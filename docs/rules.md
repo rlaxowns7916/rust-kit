@@ -26,6 +26,8 @@
   - `unsafe_code = "forbid"` (FFI 등 불가피한 경우에만 별도 크레이트 분리 및 합의 후 완화)
   - `clippy::correctness = "deny"`
   - `unwrap_used`, `expect_used`, `unwrap_in_result`, `panic`, `panic_in_result_fn`, `unreachable`, `todo`, `unimplemented`, `dbg_macro`, `exit`
+  - `disallowed_methods` (`clippy.toml`): `std::process::abort`, `std::process::exit`, `std::panic::catch_unwind` 금지
+  - `disallowed_macros` (`clippy.toml`): 프로덕션 `assert*!` / `debug_assert*!` 금지 (테스트 모듈은 `#[expect(clippy::disallowed_macros, reason = "...")]`로 허용)
   - `indexing_slicing`, `string_slice`, `get_unwrap`, `fallible_impl_from` (`x[i]`, `&s[a..b]` 대신 `.get(...)` / `TryFrom` 강제)
   - `await_holding_lock`, `let_underscore_must_use`, `unused_must_use`
   - `print_stdout`, `print_stderr` (라이브러리·서비스 오염 방지; CLI 엔트리포인트는 `#[expect]`로 제한 허용)

@@ -200,6 +200,10 @@ pub fn init(config: &TelemetryConfig) -> Result<TelemetryGuard, Error> {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "assertions are allowed in unit tests"
+)]
 mod tests {
     use super::*;
 
