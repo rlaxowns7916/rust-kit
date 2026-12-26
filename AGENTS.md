@@ -16,9 +16,9 @@ For detailed policies and exception procedures, see `docs/rules.md`.
 ## Modular Crates (`crates/`)
 
 - `runtime`: No-panic multi-threaded `tokio` runtime builder and graceful shutdown signal (`Ctrl+C` / `SIGTERM`).
-- `telemetry`: `tracing` subscriber setup (`RUST_LOG` + `Pretty`/`Json`).
-- `http-client`: `reqwest` client builder backed by `rustls` with mandatory non-zero timeouts.
-- `web`: `axum` server starter (`/healthz`, HTTP tracing, request timeout, graceful shutdown).
+- `telemetry`: OpenTelemetry (W3C `TraceContextPropagator`) + `tracing` subscriber setup (`RUST_LOG`, `Pretty`/`Json`, optional `otlp` feature).
+- `http-client`: `reqwest` client builder backed by `rustls`, mandatory non-zero timeouts, and W3C `traceparent`/`tracestate` outbound injection (`inject_trace_context`, `with_trace_context`).
+- `web`: `axum` server starter (`/healthz`, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
 - Keep each starter crate focused, minimal, and free of unrelated dependencies. Inherit workspace metadata and lints (`[lints] workspace = true`).
 
 ## Non-Negotiable Rules

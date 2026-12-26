@@ -8,9 +8,9 @@ Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용
 | 크레이트 | 용도 | 주요 의존성 |
 | :--- | :--- | :--- |
 | **`runtime`** | no-panic `tokio` 멀티스레드 런타임 빌더 (`#[tokio::main]` 미사용) + graceful shutdown (`Ctrl+C`, Unix `SIGTERM`) | `tokio` (최소 feature) |
-| **`telemetry`** | `tracing` 구조화 로깅 초기화 (`RUST_LOG` + `Pretty` / `Json`) | `tracing-subscriber` |
-| **`http-client`** | `rustls` 기반, 0이 아닌 timeout 필수 `reqwest::Client` 빌더 | `reqwest` (`rustls`, `http2`, `charset`, `json`) |
-| **`web`** | `axum` 서버 스타터 (`/healthz`, HTTP tracing, request timeout, graceful shutdown) | `axum`, `tower-http`, `runtime`, `tokio`, `tracing` |
+| **`telemetry`** | OpenTelemetry (`W3C TraceContextPropagator`) + `tracing` 구조화 로깅 (`RUST_LOG`, `Pretty`/`Json`, `current_trace_id()`, 선택 `otlp` feature) | `opentelemetry`, `opentelemetry_sdk`, `tracing-opentelemetry`, `tracing-subscriber`, (`opentelemetry-otlp`) |
+| **`http-client`** | `rustls` 기반, 0이 아닌 timeout 필수 `reqwest::Client` 빌더 + 아웃바운드 `traceparent`/`tracestate` 주입 | `reqwest`, `opentelemetry`, `tracing-opentelemetry` |
+| **`web`** | `axum` 서버 스타터 (`/healthz`, 인바운드 `traceparent`/`tracestate` 추출, HTTP tracing, request timeout, graceful shutdown) | `axum`, `tower-http`, `opentelemetry`, `tracing-opentelemetry`, `runtime`, `tokio` |
 
 ## 포함된 표준 규칙·도구
 

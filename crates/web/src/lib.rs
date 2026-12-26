@@ -1,5 +1,6 @@
 //! Axum web server starter with health endpoint, request timeouts, tracing,
-//! and graceful shutdown support.
+//! inbound W3C Trace Context (`traceparent` / `tracestate`) extraction, and
+//! graceful shutdown support.
 
 use std::fmt;
 use std::future::Future;
@@ -8,10 +9,13 @@ use std::time::Duration;
 
 use axum::Router;
 use axum::routing::get;
-use http::StatusCode;
+use http::{HeaderMap, Request, StatusCode};
+use opentelemetry::global;
+use opentelemetry::propagation::Extractor;
 use tokio::net::TcpListener;
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
+use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 /// Default request timeout applied to incoming HTTP requests.
 pub const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
@@ -83,11 +87,42 @@ impl std::error::Error for Error {
     }
 }
 
+struct HeaderExtractor<'a>(&'a HeaderMap);
+
+impl Extractor for HeaderExtractor<'_> {
+    fn get(&self, key: &str) -> Option<&str> {
+        self.0.get(key).and_then(|value| value.to_str().ok())
+    }
+
+    fn keys(&self) -> Vec<&str> {
+        self.0
+            .keys()
+            .map(http::header::HeaderName::as_str)
+            .collect()
+    }
+}
+
+fn make_request_span<B>(request: &Request<B>) -> tracing::Span {
+    let parent_context = global::get_text_map_propagator(|propagator| {
+        propagator.extract(&HeaderExtractor(request.headers()))
+    });
+
+    let span = tracing::info_span!(
+        "http.request",
+        method = %request.method(),
+        uri = %request.uri(),
+        version = ?request.version(),
+    );
+    let _previous = span.set_parent(parent_context);
+    span
+}
+
 async fn health_handler() -> (StatusCode, &'static str) {
     (StatusCode::OK, "ok")
 }
 
-/// Builds the base [`Router`] with a health endpoint, HTTP tracing, and timeout middleware.
+/// Builds the base [`Router`] with a health endpoint, HTTP tracing linked to
+/// inbound W3C Trace Context headers, and timeout middleware.
 ///
 /// Merge application-specific routes onto this router (or pass them to [`serve`]).
 ///
@@ -106,7 +141,7 @@ pub fn base_router(config: &ServerConfig, app_routes: Router) -> Result<Router, 
     let router = Router::new()
         .route(&config.health_path, get(health_handler))
         .merge(app_routes)
-        .layer(TraceLayer::new_for_http())
+        .layer(TraceLayer::new_for_http().make_span_with(make_request_span))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             config.request_timeout,
@@ -180,7 +215,11 @@ pub async fn serve(config: &ServerConfig, app_routes: Router) -> Result<(), Erro
 #[cfg(test)]
 mod tests {
     use super::*;
+    use opentelemetry::trace::{TraceContextExt, TracerProvider as _};
+    use opentelemetry_sdk::propagation::TraceContextPropagator;
+    use opentelemetry_sdk::trace::SdkTracerProvider;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tracing_subscriber::layer::SubscriberExt;
 
     #[test]
     fn base_router_rejects_zero_timeout() {
@@ -204,6 +243,34 @@ mod tests {
             base_router(&config, Router::new()),
             Err(Error::InvalidHealthPath)
         ));
+    }
+
+    #[test]
+    fn make_request_span_preserves_w3c_trace_id() {
+        const EXPECTED_TRACE_ID: &str = "4bf92f3577b34da6a3ce929d0e0e4736";
+
+        global::set_text_map_propagator(TraceContextPropagator::new());
+        let provider = SdkTracerProvider::builder().build();
+        let tracer = provider.tracer("web-test");
+        let subscriber =
+            tracing_subscriber::registry().with(tracing_opentelemetry::layer().with_tracer(tracer));
+
+        tracing::subscriber::with_default(subscriber, || {
+            let request = Request::builder()
+                .method("GET")
+                .uri("/healthz")
+                .header(
+                    "traceparent",
+                    format!("00-{EXPECTED_TRACE_ID}-00f067aa0ba902b7-01"),
+                )
+                .body(())
+                .expect("valid request");
+
+            let span = make_request_span(&request);
+            let extracted = span.context();
+            let trace_id = extracted.span().span_context().trace_id().to_string();
+            assert_eq!(trace_id, EXPECTED_TRACE_ID);
+        });
     }
 
     #[tokio::test]

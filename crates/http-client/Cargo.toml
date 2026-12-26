@@ -1,6 +1,6 @@
 [package]
 name = "http-client"
-description = "Safe reqwest HTTP client builder with rustls and mandatory timeouts."
+description = "Safe reqwest HTTP client builder with rustls, mandatory timeouts, and W3C Trace Context injection."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,15 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+http.workspace = true
+opentelemetry.workspace = true
 reqwest.workspace = true
+tracing.workspace = true
+tracing-opentelemetry.workspace = true
+
+[dev-dependencies]
+opentelemetry_sdk.workspace = true
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
