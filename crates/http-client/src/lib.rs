@@ -1,10 +1,17 @@
 //! Safe outbound HTTP client construction backed by pure-Rust TLS (`rustls`).
 //!
-//! Enforces non-zero connect and request timeouts so callers never construct
-//! an unbounded client by accident.
+//! Enforces non-zero connect and request timeouts and provides helpers to
+//! inject the active OpenTelemetry W3C Trace Context (`traceparent` /
+//! `tracestate`) into outbound request headers.
 
 use std::fmt;
 use std::time::Duration;
+
+use http::HeaderMap;
+use http::header::{HeaderName, HeaderValue};
+use opentelemetry::global;
+use opentelemetry::propagation::Injector;
+use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 /// Re-exported [`reqwest::Client`] for callers that only depend on `http-client`.
 pub use reqwest::Client;
@@ -71,6 +78,37 @@ impl std::error::Error for Error {
     }
 }
 
+struct HeaderInjector<'a>(&'a mut HeaderMap);
+
+impl Injector for HeaderInjector<'_> {
+    fn set(&mut self, key: &str, value: String) {
+        if let (Ok(name), Ok(val)) = (
+            HeaderName::from_bytes(key.as_bytes()),
+            HeaderValue::from_str(&value),
+        ) {
+            let _previous = self.0.insert(name, val);
+        }
+    }
+}
+
+/// Injects the current `tracing` span's OpenTelemetry context into `headers`
+/// using the globally registered propagator (for example W3C `traceparent` and
+/// `tracestate`).
+pub fn inject_trace_context(headers: &mut HeaderMap) {
+    let context = tracing::Span::current().context();
+    global::get_text_map_propagator(|propagator| {
+        propagator.inject_context(&context, &mut HeaderInjector(headers));
+    });
+}
+
+/// Attaches the current `tracing` span's OpenTelemetry context headers to an
+/// outbound [`reqwest::RequestBuilder`].
+pub fn with_trace_context(builder: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+    let mut headers = HeaderMap::new();
+    inject_trace_context(&mut headers);
+    builder.headers(headers)
+}
+
 /// Builds a configured [`Client`] with `rustls` TLS and explicit timeouts.
 ///
 /// # Errors
@@ -102,6 +140,10 @@ pub fn build_client(config: &HttpClientConfig) -> Result<Client, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use opentelemetry::trace::TracerProvider as _;
+    use opentelemetry_sdk::propagation::TraceContextPropagator;
+    use opentelemetry_sdk::trace::SdkTracerProvider;
+    use tracing_subscriber::layer::SubscriberExt;
 
     #[test]
     fn default_config_builds_client() {
@@ -128,5 +170,29 @@ mod tests {
             build_client(&config),
             Err(Error::InvalidConnectTimeout)
         ));
+    }
+
+    #[test]
+    fn inject_trace_context_writes_w3c_traceparent() {
+        global::set_text_map_propagator(TraceContextPropagator::new());
+        let provider = SdkTracerProvider::builder().build();
+        let tracer = provider.tracer("http-client-test");
+        let subscriber =
+            tracing_subscriber::registry().with(tracing_opentelemetry::layer().with_tracer(tracer));
+
+        tracing::subscriber::with_default(subscriber, || {
+            let span = tracing::info_span!("outbound_request");
+            let _entered = span.enter();
+            let mut headers = HeaderMap::new();
+            inject_trace_context(&mut headers);
+
+            let traceparent = headers
+                .get("traceparent")
+                .expect("traceparent header should be injected")
+                .to_str()
+                .expect("valid header string");
+            assert!(traceparent.starts_with("00-"));
+            assert_eq!(traceparent.split('-').count(), 4);
+        });
     }
 }

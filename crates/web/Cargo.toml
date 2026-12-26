@@ -1,6 +1,6 @@
 [package]
 name = "web"
-description = "Axum HTTP server starter with health endpoint, timeouts, tracing, and graceful shutdown."
+description = "Axum HTTP server starter with health endpoint, timeouts, tracing, W3C Trace Context extraction, and graceful shutdown."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,17 @@ publish.workspace = true
 [dependencies]
 axum.workspace = true
 http.workspace = true
+opentelemetry.workspace = true
 runtime.workspace = true
 tokio.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
+tracing-opentelemetry.workspace = true
 
 [dev-dependencies]
+opentelemetry_sdk.workspace = true
 tokio = { workspace = true, features = ["macros", "io-util"] }
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
