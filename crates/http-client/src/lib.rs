@@ -138,6 +138,10 @@ pub fn build_client(config: &HttpClientConfig) -> Result<Client, Error> {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "assertions are allowed in unit tests"
+)]
 mod tests {
     use super::*;
     use opentelemetry::trace::TracerProvider as _;

@@ -4,6 +4,9 @@ set -euo pipefail
 # Broader checks before pushing.
 # Missing external CLIs emit a warning and are skipped; CI enforces everything.
 
+echo "[pre-push] Verifying guardrails..."
+./scripts/verify-guardrails.sh
+
 echo "[pre-push] Checking Rust formatting..."
 cargo fmt --all -- --check
 

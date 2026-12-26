@@ -117,6 +117,10 @@ pub async fn shutdown_signal() -> Result<(), Error> {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "assertions are allowed in unit tests"
+)]
 mod tests {
     use super::*;
 

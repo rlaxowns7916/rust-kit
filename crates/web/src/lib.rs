@@ -213,6 +213,10 @@ pub async fn serve(config: &ServerConfig, app_routes: Router) -> Result<(), Erro
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "assertions are allowed in unit tests"
+)]
 mod tests {
     use super::*;
     use opentelemetry::trace::{TraceContextExt, TracerProvider as _};

@@ -25,9 +25,24 @@ Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용
 
 ## 새 프로젝트에서 필요한 것만 가져다 쓰기
 
-### 1. 규칙·CI 파일 선택 복사
-프로젝트 성격에 맞게 아래 파일들을 새 저장소로 복사합니다:
-`rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.semgrep/`, `justfile`, `.githooks/`, `.github/workflows/ci.yml`, `AGENTS.md`
+### 1. 가드레일 동기화 (`rules/`, `.semgrep/`, 설정, 훅, `justfile`)
+새 프로젝트나 기존 프로젝트에 한 번에 적용/업데이트합니다:
+
+```bash
+./scripts/sync-rules.sh /path/to/your-project
+# 또는 just sync-rules /path/to/your-project
+```
+
+동기화되는 파일 목록과 버전 정책은 [`rules/guardrails.md`](rules/guardrails.md) 및 `.rust-kit-version`에서 관리합니다.
+이후 `rust-kit`의 `rules/`나 `.semgrep/rules/`가 업데이트되면 같은 명령으로 다시 동기화하면 됩니다.
+
+CI에서는 재사용 워크플로를 호출해 검증 절차를 중앙 관리할 수 있습니다:
+
+```yaml
+jobs:
+  ci:
+    uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.2.0
+```
 
 ### 2. 필요한 크레이트만 의존성 추가
 예시 (WebApp):

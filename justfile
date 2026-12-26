@@ -51,11 +51,19 @@ fix:
     cargo fmt --all
     cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
 
+# Verify required rust-kit guardrail files and Cargo lint declarations
+guardrails:
+    ./scripts/verify-guardrails.sh
+
+# Sync managed guardrails (rules/, .semgrep/, configs, hooks, justfile) to another repo
+sync-rules target:
+    ./scripts/sync-rules.sh "{{target}}"
+
 # Run the full canonical verification gate (same standard as CI)
-check: fmt-check lint test deny semgrep semgrep-test secrets
+check: guardrails fmt-check lint test deny semgrep semgrep-test secrets
 
 # Fast local Rust-only check (does not require external CLIs)
-check-rust: fmt-check lint test
+check-rust: guardrails fmt-check lint test
 
 # Verify everything, then build workspace (debug)
 build: check

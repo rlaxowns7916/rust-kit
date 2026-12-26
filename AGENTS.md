@@ -1,17 +1,18 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.1.0`):
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.2.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
-For detailed policies and exception procedures, see `docs/rules.md`.
+For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, and `rules/error-handling.md`.
 
 ## Core Workflow
 
 1. Run `just check` before reporting work as complete (use `just build` / `just release` to verify before building).
-   - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` and explicitly note which external checks were skipped.
+   - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` (includes `guardrails`) and explicitly note which external checks were skipped.
 2. Optionally enable local Git hooks with `just install-hooks` (`.githooks/` warns and skips missing external CLIs; CI enforces all checks).
-3. When changing Semgrep rules under `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
-4. Format code with `just fmt` (`cargo fmt --all`).
+3. When changing rules under `rules/` or `.semgrep/rules/`, bump `.rust-kit-version`, add or update matching tests under `.semgrep/tests/`, and run `just semgrep-test`.
+4. To sync guardrails into another Rust repository, run `just sync-rules <target-repo-dir>` (`./scripts/sync-rules.sh`).
+5. Format code with `just fmt` (`cargo fmt --all`).
 
 ## Modular Crates (`crates/`)
 
@@ -26,9 +27,9 @@ For detailed policies and exception procedures, see `docs/rules.md`.
 - **No silent lint bypass**: Do not edit `Cargo.toml [workspace.lints]`, `clippy.toml`, `rustfmt.toml`, `deny.toml`, `.gitleaks.toml`, or `.semgrep/` to make failing checks pass without explicit user approval.
 - **Clippy suppressions**: Never add `#[allow(clippy::...)]`. Use `#[expect(clippy::..., reason = "...")]` on the narrowest scope possible.
 - **Semgrep suppressions**: Must include rule ID and reason: `// nosemgrep: <rule-id> -- <reason>`.
-- **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, or `std::process::exit()` in production code. Use `.get(...)`, `Result`/`?`, and `TryFrom`. (Tests are relaxed via `clippy.toml` except `todo!()`/`unimplemented!()`.)
+- **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `assert*!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, `std::process::exit()`, `std::process::abort()`, or `std::panic::catch_unwind()` in production code. Use `.get(...)`, `Result`/`?`, and `TryFrom`. (Tests are relaxed via `clippy.toml` and `#[expect(clippy::disallowed_macros, reason = "...")]` except `todo!()`/`unimplemented!()`.)
 - **No placeholders**: Do not leave `todo!()`, `unimplemented!()`, `dbg!()`, or `TODO`/`FIXME`/`XXX`/`HACK` comments in code. Track follow-ups in issues instead.
 - **Output**: Use `tracing`/structured logging in libraries and services. Restrict `println!`/`eprintln!` to CLI entrypoints with explicit `#[expect(..., reason = "...")]`.
-- **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) in library crates and return `ExitCode` or `Result` from `main`.
+- **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) returning `Result` for expected failures, `Option` for normal absence, inspect `JoinError::is_panic()` at async task boundaries for third-party panics, and log/fix unexpected panics instead of swallowing them. Return `ExitCode` or `Result` from `main`. (See `rules/error-handling.md`.)
 - **Dependencies**: Prefer pure-Rust TLS (`rustls` over `openssl`). Pin shared versions under `[workspace.dependencies]`. No wildcard (`*`) versions. Avoid `tokio` `full` feature bundles.
 - **Secrets**: Never commit tokens, API keys, `.env`, or credentials.

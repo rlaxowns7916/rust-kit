@@ -1,0 +1,41 @@
+# kit-version: 0.2.0
+rules:
+  - id: gha-script-injection
+    languages: [yaml]
+    severity: ERROR
+    paths:
+      include:
+        - "**/.github/workflows/*.yml"
+        - "**/.github/workflows/*.yaml"
+    message: >
+      Avoid interpolating untrusted `${{ github.event.* }}` or `github.head_ref`
+      values directly inside shell `run:` commands. Pass them through `env:` and
+      reference as quoted shell variables (`"$VAR"`).
+    metadata:
+      category: security
+      cwe: "CWE-78"
+    pattern-regex: 'run:.*(\$\{\{\s*github\.(event\.(issue|pull_request|comment|review|discussion|head_commit|commits)|head_ref)[^}]*\}\})'
+
+  - id: gha-pull-request-target-checkout
+    languages: [yaml]
+    severity: ERROR
+    paths:
+      include:
+        - "**/.github/workflows/*.yml"
+        - "**/.github/workflows/*.yaml"
+    message: >
+      Avoid checking out untrusted PR head refs inside `pull_request_target`
+      workflows because they execute with elevated repository secrets.
+    metadata:
+      category: security
+      cwe: "CWE-829"
+    patterns:
+      - pattern-inside: |
+          on:
+            ...
+            pull_request_target: ...
+          ...
+      - pattern: |
+          uses: actions/checkout@$REF
+          with:
+            ref: ${{ github.event.pull_request.head.sha }}

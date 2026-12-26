@@ -34,3 +34,13 @@ rules:
     metadata:
       category: maintainability
     pattern-regex: '(?://[/!]*|/\*+)\s*(TODO|FIXME|XXX|HACK)\b'
+
+  - id: rust-no-bare-ignored-test
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid bare `#[ignore]` on tests. Either fix the test or provide a clear
+      reason using `#[ignore = "reason"]`.
+    metadata:
+      category: maintainability
+    pattern-regex: '#\[ignore\]'

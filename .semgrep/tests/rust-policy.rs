@@ -33,3 +33,11 @@ fn test_todo_comments() {
     // ok: rust-no-todo-comments
     // Normal explanatory comment with no placeholder marker.
 }
+
+// ruleid: rust-no-bare-ignored-test
+#[ignore]
+fn bare_ignored_test() {}
+
+// ok: rust-no-bare-ignored-test
+#[ignore = "requires live OTel collector"]
+fn reasoned_ignored_test() {}

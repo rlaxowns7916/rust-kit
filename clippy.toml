@@ -7,8 +7,28 @@ allow-indexing-slicing-in-tests = true
 allow-dbg-in-tests = true
 allow-print-in-tests = true
 
-# Project-specific banned methods can be added here as the codebase grows.
-# Example:
-# disallowed-methods = [
-#     { path = "std::env::set_var", reason = "Not thread-safe in Rust 2024 / multi-threaded runtimes" },
-# ]
+# Ban process-termination, unwind-catching, and panic-inducing assertions
+# in production code. (`std::process::exit` is also blocked by `clippy::exit`.)
+disallowed-methods = [
+    { path = "std::process::abort", reason = "Aborts without running destructors or graceful shutdown; return a Result or ExitCode." },
+    { path = "std::process::exit", reason = "Exits without running destructors; return ExitCode or Result from main." },
+    { path = "std::panic::catch_unwind", reason = "Tokio already catches task panics via JoinError::is_panic(), and CLIs should fail fast. For unavoidable sync third-party boundaries, use #[expect(clippy::disallowed_methods, reason = \"...\")]." },
+]
+
+# Clippy has no built-in allow-in-tests flag for `disallowed-macros`.
+# Annotate test modules with:
+#   #[expect(clippy::disallowed_macros, reason = "assertions are allowed in tests")]
+disallowed-macros = [
+    { path = "std::assert", reason = "Do not panic with assert! in production code; return a Result." },
+    { path = "std::assert_eq", reason = "Do not panic with assert_eq! in production code; return a Result." },
+    { path = "std::assert_ne", reason = "Do not panic with assert_ne! in production code; return a Result." },
+    { path = "core::assert", reason = "Do not panic with assert! in production code; return a Result." },
+    { path = "core::assert_eq", reason = "Do not panic with assert_eq! in production code; return a Result." },
+    { path = "core::assert_ne", reason = "Do not panic with assert_ne! in production code; return a Result." },
+    { path = "std::debug_assert", reason = "Avoid panic-based assertions in production code; return a Result." },
+    { path = "std::debug_assert_eq", reason = "Avoid panic-based assertions in production code; return a Result." },
+    { path = "std::debug_assert_ne", reason = "Avoid panic-based assertions in production code; return a Result." },
+    { path = "core::debug_assert", reason = "Avoid panic-based assertions in production code; return a Result." },
+    { path = "core::debug_assert_eq", reason = "Avoid panic-based assertions in production code; return a Result." },
+    { path = "core::debug_assert_ne", reason = "Avoid panic-based assertions in production code; return a Result." },
+]
