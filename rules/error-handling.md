@@ -29,8 +29,26 @@ match handle.await {
 }
 ```
 
+## 동기 경계 예외 허용 (`deny` + `#[expect]`)
+
+비동기(`tokio`) 환경에서는 `tokio::spawn` / `tokio::task::spawn_blocking`과 `JoinError::is_panic()`을 우선 사용합니다.
+동기 코드에서 외부 라이브러리 패닉을 반드시 격리·기록해야 하는 경계 한 곳에서는 Clippy의 `disallowed_methods = "deny"`를 **`#[expect(..., reason = "...")]`**로 좁게 열어 처리합니다.
+
+```rust
+#[expect(
+    clippy::disallowed_methods,
+    reason = "isolate panic from third-party parser at sync boundary"
+)]
+let result = std::panic::catch_unwind(|| external_lib::parse(input));
+
+if let Err(payload) = result {
+    tracing::error!(?payload, "external_lib::parse panicked");
+    // 격리 처리 또는 상위 실패 응답 반환
+}
+```
+
 ## 금지 사항
 
-- `std::panic::catch_unwind()`로 비즈니스 로직을 감싸 정상 응답처럼 위장하지 않습니다.
+- `#[expect]` 없이 `std::panic::catch_unwind()`를 호출하거나, 자기 코드의 버그를 덮어 정상 응답처럼 위장하지 않습니다.
 - CLI 등 비네트워크 도구는 복구 불가능한 패닉을 은폐하지 않고 fail-fast로 종료합니다.
-- 외부 라이브러리 패닉이 발견되면 Task 경계에서 로그/메트릭으로 가시화하고, 업스트림 이슈/버전 업그레이드 또는 입력 검증으로 원인을 해결합니다.
+- 외부 라이브러리 패닉이 발견되면 경계에서 로그/메트릭으로 가시화하고, 업스트림 이슈/버전 업그레이드 또는 입력 검증으로 원인을 해결합니다.

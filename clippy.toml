@@ -12,7 +12,7 @@ allow-print-in-tests = true
 disallowed-methods = [
     { path = "std::process::abort", reason = "Aborts without running destructors or graceful shutdown; return a Result or ExitCode." },
     { path = "std::process::exit", reason = "Exits without running destructors; return ExitCode or Result from main." },
-    { path = "std::panic::catch_unwind", reason = "Tokio already catches task panics in runtime/network apps, and CLIs should fail fast instead of swallowing panics." },
+    { path = "std::panic::catch_unwind", reason = "Tokio already catches task panics via JoinError::is_panic(), and CLIs should fail fast. For unavoidable sync third-party boundaries, use #[expect(clippy::disallowed_methods, reason = \"...\")]." },
 ]
 
 # Clippy has no built-in allow-in-tests flag for `disallowed-macros`.
