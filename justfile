@@ -1,0 +1,75 @@
+# Task runner for the Rust template repository.
+# Run `just` to list all available recipes.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List available recipes
+default:
+    @just --list
+
+# Install recommended external verification tools (macOS/Homebrew or cargo)
+setup:
+    @echo "Checking required tools..."
+    @command -v cargo-deny >/dev/null 2>&1 || echo "Install cargo-deny: cargo install --locked cargo-deny (or brew install cargo-deny)"
+    @command -v semgrep >/dev/null 2>&1 || echo "Install semgrep: brew install semgrep (or pipx install semgrep)"
+    @command -v gitleaks >/dev/null 2>&1 || echo "Install gitleaks: brew install gitleaks"
+
+# Format all workspace Rust code
+fmt:
+    cargo fmt --all
+
+# Check formatting without modifying files
+fmt-check:
+    cargo fmt --all -- --check
+
+# Run Clippy strictly across all workspace targets and features
+lint:
+    cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+# Run all workspace tests
+test:
+    cargo test --workspace --all-features
+
+# Check dependency advisories, licenses, bans, and sources
+deny:
+    cargo deny check
+
+# Run local Semgrep security and policy rules (no cloud upload)
+semgrep:
+    semgrep scan --config .semgrep/rules --error --metrics=off .
+
+# Run Semgrep unit tests for custom rules
+semgrep-test:
+    semgrep --test --config .semgrep/rules .semgrep/tests
+
+# Scan repository for leaked secrets
+secrets:
+    gitleaks git --redact --config .gitleaks.toml --no-banner .
+
+# Auto-fix formatting and applicable Clippy suggestions
+fix:
+    cargo fmt --all
+    cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged
+
+# Run the full canonical verification gate (same standard as CI)
+check: fmt-check lint test deny semgrep semgrep-test secrets
+
+# Fast local Rust-only check (does not require external CLIs)
+check-rust: fmt-check lint test
+
+# Verify everything, then build workspace (debug)
+build: check
+    cargo build --workspace
+
+# Verify everything, then build workspace (release)
+release: check
+    cargo build --workspace --release
+
+# Enable repository-managed Git hooks (.githooks/)
+install-hooks:
+    git config core.hooksPath .githooks
+    @echo "Git hooks enabled (core.hooksPath = .githooks)"
+
+# Remove build artifacts
+clean:
+    cargo clean

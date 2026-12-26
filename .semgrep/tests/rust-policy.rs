@@ -1,0 +1,35 @@
+// Semgrep rule test fixture for `.semgrep/rules/rust-policy.yml`.
+// Excluded from normal scans via `.semgrepignore` and `Cargo.toml`.
+
+// ruleid: rust-prefer-expect-over-allow
+#[allow(clippy::too_many_arguments)]
+fn bad_suppression() {}
+
+// ok: rust-prefer-expect-over-allow
+#[expect(clippy::too_many_arguments, reason = "public API compatibility")]
+fn good_suppression() {}
+
+fn test_env_mutation() {
+    // ruleid: rust-no-env-mutation
+    std::env::set_var("KEY", "VALUE");
+
+    // ruleid: rust-no-env-mutation
+    std::env::remove_var("KEY");
+
+    // ok: rust-no-env-mutation
+    let _ = std::env::var("KEY");
+}
+
+fn test_todo_comments() {
+    // ruleid: rust-no-todo-comments
+    // TODO: handle this branch
+
+    // ruleid: rust-no-todo-comments
+    // FIXME: replace temporary value
+
+    // ruleid: rust-no-todo-comments
+    /* HACK: remove once upstream ships fix */
+
+    // ok: rust-no-todo-comments
+    // Normal explanatory comment with no placeholder marker.
+}

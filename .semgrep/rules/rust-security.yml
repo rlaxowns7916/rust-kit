@@ -1,0 +1,94 @@
+# template-version: 0.1.0
+rules:
+  - id: rust-shell-command-injection
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Avoid invoking a shell with `-c` via `std::process::Command`. Pass the
+      executable and arguments directly using `.arg(...)` / `.args(...)` to
+      prevent command injection.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+    pattern-either:
+      - pattern: |
+          Command::new($SHELL).arg("-c").arg($CMD)
+      - pattern: |
+          Command::new($SHELL).args(["-c", $CMD])
+      - pattern: |
+          std::process::Command::new($SHELL).arg("-c").arg($CMD)
+      - pattern: |
+          std::process::Command::new($SHELL).args(["-c", $CMD])
+    metavariable-regex:
+      metavariable: $SHELL
+      regex: '"(/bin/)?(sh|bash|zsh)"'
+
+  - id: rust-sql-format-string
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Avoid building SQL queries with `format!`. Use parameterized queries /
+      bind placeholders to prevent SQL injection.
+    metadata:
+      category: security
+      cwe: "CWE-89"
+    pattern-either:
+      - pattern: sqlx::query(&format!(...))
+      - pattern: sqlx::query(format!(...).as_str())
+      - pattern: sqlx::query_as(&format!(...))
+      - pattern: $CONN.execute(&format!(...))
+      - pattern: $CONN.execute(format!(...).as_str())
+      - pattern: $CONN.query(&format!(...))
+      - pattern: $CONN.query(format!(...).as_str())
+
+  - id: rust-tls-danger-accept-invalid
+    languages: [rust]
+    severity: ERROR
+    message: >
+      TLS certificate or hostname verification must not be disabled in
+      production code.
+    metadata:
+      category: security
+      cwe: "CWE-295"
+    pattern-either:
+      - pattern: $BUILDER.danger_accept_invalid_certs(true)
+      - pattern: $BUILDER.danger_accept_invalid_hostnames(true)
+
+  - id: rust-no-mem-transmute
+    languages: [rust]
+    severity: ERROR
+    message: >
+      `mem::transmute` bypasses type safety and is forbidden by template policy.
+      Use safe conversions (`From`/`TryFrom`, `bytemuck`, explicit parsing).
+    metadata:
+      category: security
+      cwe: "CWE-704"
+    pattern-either:
+      - pattern: std::mem::transmute(...)
+      - pattern: core::mem::transmute(...)
+      - pattern: mem::transmute(...)
+
+  - id: rust-weak-hash
+    languages: [rust]
+    severity: WARNING
+    message: >
+      MD5 and SHA-1 are cryptographically weak. Use SHA-256/SHA-512, BLAKE3,
+      or a password hashing algorithm (Argon2id) for security-sensitive uses.
+    metadata:
+      category: security
+      cwe: "CWE-328"
+    pattern-either:
+      - pattern: Md5::new(...)
+      - pattern: Md5::digest(...)
+      - pattern: Sha1::new(...)
+      - pattern: Sha1::digest(...)
+
+  - id: rust-http-client-no-timeout
+    languages: [rust]
+    severity: WARNING
+    message: >
+      `reqwest::Client::new()` creates an HTTP client without an explicit
+      request timeout. Use `reqwest::Client::builder().timeout(...)` instead.
+    metadata:
+      category: reliability
+    pattern: reqwest::Client::new()

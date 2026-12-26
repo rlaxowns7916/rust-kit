@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Fast local checks before committing.
+# Missing external CLIs emit a warning and are skipped; CI enforces everything.
+
+echo "[pre-commit] Checking Rust formatting..."
+cargo fmt --all -- --check
+
+if command -v gitleaks >/dev/null 2>&1; then
+    echo "[pre-commit] Scanning staged changes for secrets..."
+    gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --no-banner
+else
+    echo "[pre-commit] WARN: gitleaks not installed; skipping local secret scan (enforced by CI)." >&2
+fi

@@ -1,0 +1,11 @@
+/target
+.env
+.env.*
+!.env.example
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
