@@ -3,7 +3,7 @@
 This repository is the private **`rust-kit`** monorepo (`kit-version: 0.2.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
-For detailed policies and exception procedures, see `docs/rules.md` and `rules/guardrails.md`.
+For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, and `rules/error-handling.md`.
 
 ## Core Workflow
 
@@ -30,6 +30,6 @@ For detailed policies and exception procedures, see `docs/rules.md` and `rules/g
 - **Safety / No-panic**: `unsafe_code` is forbidden. Do not use `unwrap()`, `expect()`, `panic!()`, `unreachable!()`, `assert*!()`, `todo!()`, `unimplemented!()`, direct indexing/slicing (`x[i]`, `&s[a..b]`), panicking `From` impls, `dbg!()`, `std::process::exit()`, `std::process::abort()`, or `std::panic::catch_unwind()` in production code. Use `.get(...)`, `Result`/`?`, and `TryFrom`. (Tests are relaxed via `clippy.toml` and `#[expect(clippy::disallowed_macros, reason = "...")]` except `todo!()`/`unimplemented!()`.)
 - **No placeholders**: Do not leave `todo!()`, `unimplemented!()`, `dbg!()`, or `TODO`/`FIXME`/`XXX`/`HACK` comments in code. Track follow-ups in issues instead.
 - **Output**: Use `tracing`/structured logging in libraries and services. Restrict `println!`/`eprintln!` to CLI entrypoints with explicit `#[expect(..., reason = "...")]`.
-- **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) in library crates and return `ExitCode` or `Result` from `main`.
+- **Errors**: Prefer typed errors (domain enums implementing `std::error::Error`) returning `Result` for expected failures, `Option` for normal absence, inspect `JoinError::is_panic()` at async task boundaries for third-party panics, and log/fix unexpected panics instead of swallowing them. Return `ExitCode` or `Result` from `main`. (See `rules/error-handling.md`.)
 - **Dependencies**: Prefer pure-Rust TLS (`rustls` over `openssl`). Pin shared versions under `[workspace.dependencies]`. No wildcard (`*`) versions. Avoid `tokio` `full` feature bundles.
 - **Secrets**: Never commit tokens, API keys, `.env`, or credentials.

@@ -3,7 +3,7 @@
 > `kit-version: 0.2.0`
 
 이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
-동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md)를 참고하세요.
+동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md)를 참고하세요.
 요약본은 루트 [`AGENTS.md`](../AGENTS.md)에 두고, 상세 기준은 이 문서에서 관리합니다.
 
 ## 1. 도구별 역할 분리
