@@ -7,8 +7,13 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+default = []
+validation = ["dep:garde"]
+
 [dependencies]
 axum.workspace = true
+garde = { workspace = true, optional = true }
 http.workspace = true
 opentelemetry.workspace = true
 runtime.workspace = true

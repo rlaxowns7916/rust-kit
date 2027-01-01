@@ -21,6 +21,11 @@ use tracing_opentelemetry::OpenTelemetrySpanExt;
 pub mod response;
 pub use response::{ApiError, ApiResponse, SystemCode};
 
+#[cfg(feature = "validation")]
+pub mod validation;
+#[cfg(feature = "validation")]
+pub use validation::ValidatedJson;
+
 /// Default request timeout applied to incoming HTTP requests.
 pub const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -212,10 +217,10 @@ pub async fn serve(config: &ServerConfig, app_routes: Router) -> Result<(), Erro
     })
     .await;
 
-    if serve_result.is_ok() {
-        if let Ok(Err(signal_err)) = signal_task.await {
-            return Err(Error::Shutdown(signal_err));
-        }
+    if serve_result.is_ok()
+        && let Ok(Err(signal_err)) = signal_task.await
+    {
+        return Err(Error::Shutdown(signal_err));
     }
 
     serve_result
