@@ -273,28 +273,30 @@ mod tests {
     fn make_request_span_preserves_w3c_trace_id() {
         const EXPECTED_TRACE_ID: &str = "4bf92f3577b34da6a3ce929d0e0e4736";
 
-        global::set_text_map_propagator(TraceContextPropagator::new());
-        let provider = SdkTracerProvider::builder().build();
-        let tracer = provider.tracer("web-test");
-        let subscriber =
-            tracing_subscriber::registry().with(tracing_opentelemetry::layer().with_tracer(tracer));
-
-        tracing::subscriber::with_default(subscriber, || {
-            let request = Request::builder()
-                .method("GET")
-                .uri("/healthz")
-                .header(
-                    "traceparent",
-                    format!("00-{EXPECTED_TRACE_ID}-00f067aa0ba902b7-01"),
-                )
-                .body(())
-                .expect("valid request");
-
-            let span = make_request_span(&request);
-            let extracted = span.context();
-            let trace_id = extracted.span().span_context().trace_id().to_string();
-            assert_eq!(trace_id, EXPECTED_TRACE_ID);
+        static INIT: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+        INIT.get_or_init(|| {
+            global::set_text_map_propagator(TraceContextPropagator::new());
+            let provider = SdkTracerProvider::builder().build();
+            let tracer = provider.tracer("web-test");
+            let subscriber = tracing_subscriber::registry()
+                .with(tracing_opentelemetry::layer().with_tracer(tracer));
+            drop(tracing::subscriber::set_global_default(subscriber));
         });
+
+        let request = Request::builder()
+            .method("GET")
+            .uri("/healthz")
+            .header(
+                "traceparent",
+                format!("00-{EXPECTED_TRACE_ID}-00f067aa0ba902b7-01"),
+            )
+            .body(())
+            .expect("valid request");
+
+        let span = make_request_span(&request);
+        let extracted = span.context();
+        let trace_id = extracted.span().span_context().trace_id().to_string();
+        assert_eq!(trace_id, EXPECTED_TRACE_ID);
     }
 
     #[tokio::test]
