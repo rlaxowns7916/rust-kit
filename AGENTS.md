@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo:
+This repository is the public **`rust-kit`** monorepo:
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
 For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, `rules/guidelines.md`, and `rules/testing.md`.
