@@ -195,6 +195,31 @@ where
         .map_err(Error::Serve)
 }
 
+/// Binds `bind_addr` and serves a policy-wrapped [`BaseRouter`] until `shutdown` resolves.
+///
+/// Useful when callers construct their [`BaseRouter`] in a separate testable helper
+/// function without taking a direct `tokio::net::TcpListener` dependency.
+///
+/// # Errors
+///
+/// Returns [`Error::Bind`] if binding fails or [`Error::Serve`] if Axum exits with an I/O error.
+pub async fn serve_base_router<F>(
+    bind_addr: SocketAddr,
+    router: BaseRouter,
+    shutdown: F,
+) -> Result<(), Error>
+where
+    F: Future<Output = ()> + Send + 'static,
+{
+    let listener = TcpListener::bind(bind_addr)
+        .await
+        .map_err(|source| Error::Bind {
+            addr: bind_addr,
+            source,
+        })?;
+    serve_with_shutdown(listener, router, shutdown).await
+}
+
 /// Binds `config.bind_addr`, attaches default middleware, and serves until termination.
 ///
 /// # Errors

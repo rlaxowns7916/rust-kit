@@ -35,7 +35,7 @@ reviews:
         - `verify-guardrails.sh`는 실제 workspace 멤버의 `[lints] workspace = true` 상속과 `[profile.*] panic = "abort"` 차단을 유지해야 합니다.
     - path: "rules/**/*.md"
       instructions: |
-        - 정적 도구(Clippy/Semgrep)로 이미 강제되는 규칙과 중복되지 않는지, `.rust-kit-version` 갱신 여부를 확인해 주세요.
+        - 정적 도구(Clippy/Semgrep)로 이미 강제되는 규칙과 중복되지 않는지 확인해 주세요.
 
 chat:
   auto_reply: true

@@ -36,7 +36,6 @@ if [[ "$KIT_ROOT" == "$TARGET_DIR" ]]; then
 fi
 
 MANAGED_FILES=(
-    ".rust-kit-version"
     "rust-toolchain.toml"
     "rustfmt.toml"
     "docs/rules.md"
@@ -104,11 +103,11 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
         exit 1
     fi
 
-    echo "[sync-rules --check] OK (in sync with rust-kit $(cat "$KIT_ROOT/.rust-kit-version"))"
+    echo "[sync-rules --check] OK (in sync with rust-kit)"
     exit 0
 fi
 
-echo "Syncing rust-kit guardrails ($(cat "$KIT_ROOT/.rust-kit-version"))"
+echo "Syncing rust-kit guardrails"
 echo "  source: $KIT_ROOT"
 echo "  target: $TARGET_DIR"
 

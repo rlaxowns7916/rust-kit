@@ -22,5 +22,5 @@
 - [ ] `#[allow(clippy::...)]` 미사용 (필요 시 허용 범위 내에서 `#[expect(..., reason = "...")]`)
 - [ ] 외부 라이브러리 패닉 가능 호출은 `runtime::spawn_isolated` / `spawn_blocking_isolated` 경계로 격리
 - [ ] `[workspace.lints]`, `clippy.toml`, `deny.toml`, `.semgrep/`를 승인 없이 완화하지 않음
-- [ ] `rules/` 또는 `.semgrep/rules/` 변경 시 `.rust-kit-version` 갱신 및 `.semgrep/tests/` 테스트 추가
+- [ ] `rules/` 또는 `.semgrep/rules/` 변경 시 `.semgrep/tests/` 테스트 추가/갱신
 - [ ] 시크릿·토큰·`.env`·개인정보 미포함

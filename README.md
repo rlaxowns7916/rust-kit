@@ -34,7 +34,7 @@ Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용
 # 또는 just sync-rules /path/to/your-project
 ```
 
-동기화되는 파일 목록과 버전 정책은 [`rules/guardrails.md`](rules/guardrails.md) 및 `.rust-kit-version`에서 관리합니다.
+동기화되는 파일 목록과 정책은 [`rules/guardrails.md`](rules/guardrails.md)에서 관리합니다.
 이후 `rust-kit`의 `rules/`나 `.semgrep/rules/`가 업데이트되면 같은 명령으로 다시 동기화하면 됩니다.
 
 CI에서는 재사용 워크플로를 호출해 검증 절차를 중앙 관리할 수 있습니다:
