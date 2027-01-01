@@ -11,7 +11,7 @@
 
 | ID | 원칙 | `rust-kit` 적용 방식 |
 | :--- | :--- | :--- |
-| **`M-STATIC-VERIFICATION`** | 정적 검증(컴파일러·린트·보안 스캔)으로 결함 조기 차단 | `just check` + CI 8개 job |
+| **`M-STATIC-VERIFICATION`** | 정적 검증(컴파일러·린트·보안 스캔)으로 결함 조기 차단 | `just check` + CI 4개 job |
 | **`M-LINT-OVERRIDE-EXPECT`** | `#[allow]` 대신 `#[expect(..., reason = "...")]` 사용 | Semgrep `rust-prefer-expect-over-allow` (`ERROR`) + 프로덕션 Clippy `-F` |
 | **`M-PUBLIC-DEBUG`** | 공개 타입은 `Debug` 구현 (비밀값·토큰 포함 타입은 커스텀 `Debug`로 마스킹) | `missing_debug_implementations = "warn"` + 시크릿 마스킹 |
 | **`M-LOG-STRUCTURED`** | 로그 매크로 내부 `format!()` 대신 `tracing` 구조화 필드(`key = %val`) 사용 | `telemetry` 크레이트 (`tracing`) |
