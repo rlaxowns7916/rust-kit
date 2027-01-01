@@ -20,14 +20,14 @@
 
 ## 신규 규칙이 `rules/`나 `.semgrep/`에 추가되었을 때
 
-1. `rust-kit`에서 규칙 추가/수정 시 `.rust-kit-version`을 올리고 PR 머지 (+ 필요 시 태그 `v0.x.y`).
+1. `rust-kit`에서 PR을 `main`에 머지합니다. (별도 태그/CHANGELOG 관리 없음 — 이력 확인은 git/PR 기준)
 2. 소비자 프로젝트에서 동기화:
    ```bash
    /path/to/rust-kit/scripts/sync-rules.sh .
    just check
    ```
-3. CI에서 중앙 워크플로를 쓰고 있다면 태그만 갱신:
+3. CI에서 중앙 워크플로를 쓰고 있다면 `main`을 그대로 참조합니다:
    ```yaml
-   uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.6.0
+   uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@main
    ```
-4. 누락 방지는 `scripts/verify-guardrails.sh` (`just guardrails` / CI `guardrails` job)가 담당합니다.
+4. 누락 방지는 `scripts/verify-guardrails.sh` (`just guardrails` / CI `guardrails` step)가 담당합니다.

@@ -41,7 +41,7 @@ CI에서는 재사용 워크플로를 호출해 검증 절차를 중앙 관리�
 ```yaml
 jobs:
   ci:
-    uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.6.0
+    uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@main
 ```
 
 ### 2. 필요한 크레이트만 의존성 추가
@@ -49,12 +49,12 @@ jobs:
 
 ```toml
 [dependencies]
-runtime = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
-telemetry = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
-web = { git = "https://github.com/rlaxowns7916/rust-kit", tag = "v0.1.0" }
+runtime = { git = "https://github.com/rlaxowns7916/rust-kit", branch = "main" }
+telemetry = { git = "https://github.com/rlaxowns7916/rust-kit", branch = "main" }
+web = { git = "https://github.com/rlaxowns7916/rust-kit", branch = "main" }
 ```
 
-> private Git 의존성을 사용할 때는 소비자 저장소의 `deny.toml` `[sources].allow-git`에 `https://github.com/rlaxowns7916/rust-kit`을 추가하고, CI에서 private repo 접근 토큰/Deploy Key를 설정하세요.
+> `Cargo.lock`이 정확한 커밋 SHA를 자동으로 고정합니다. private Git 의존성을 사용할 때는 소비자 저장소의 `deny.toml` `[sources].allow-git`에 `https://github.com/rlaxowns7916/rust-kit`을 추가하고, CI에서 private repo 접근 토큰/Deploy Key를 설정하세요.
 
 ## 로컬 검증
 
