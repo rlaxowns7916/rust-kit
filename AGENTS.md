@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.8.1`):
+This repository is the private **`rust-kit`** monorepo:
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
 For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, `rules/guidelines.md`, and `rules/testing.md`.
@@ -10,7 +10,7 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 1. Run `just check` before reporting work as complete (use `just build` / `just release` to verify before building).
    - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` (includes `guardrails`) and explicitly note which external checks were skipped.
 2. Optionally enable local Git hooks with `just install-hooks` (`.githooks/` warns and skips missing external CLIs; CI enforces all checks).
-3. When changing rules under `rules/` or `.semgrep/rules/`, bump `.rust-kit-version`, add or update matching tests under `.semgrep/tests/`, and run `just semgrep-test`.
+3. When changing rules under `rules/` or `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
 4. To sync guardrails into another Rust repository, run `just sync-rules <target-repo-dir>` (`./scripts/sync-rules.sh`).
 5. Format code with `just fmt` (`cargo fmt --all`).
 

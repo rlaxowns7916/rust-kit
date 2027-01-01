@@ -44,7 +44,6 @@ check_contains() {
 }
 
 REQUIRED_FILES=(
-    ".rust-kit-version"
     "rust-toolchain.toml"
     "rustfmt.toml"
     "clippy.toml"
@@ -177,4 +176,4 @@ if [[ "$failures" -gt 0 ]]; then
     exit 1
 fi
 
-echo "[guardrails] OK (rust-kit version: $(cat .rust-kit-version))"
+echo "[guardrails] OK"

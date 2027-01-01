@@ -1,13 +1,11 @@
 # Guardrails & Sync Policy
 
-> `kit-version: 0.8.1`
-
 이 디렉터리(`rules/`)는 `rust-kit`에서 관리하는 **공통 정책 문서**를 담습니다.
 새 프로젝트나 기존 소비자 프로젝트는 `scripts/sync-rules.sh`를 실행해 이 디렉터리와 `.semgrep/`을 포함한 가드레일 세트 전체를 동기화할 수 있습니다.
 
 ## 관리 대상 가드레일 파일
 
-- **강제 관리 파일 (항상 최신 동기화)**: `.rust-kit-version`, `rust-toolchain.toml`, `rustfmt.toml`, `docs/rules.md`, `scripts/verify-guardrails.sh`
+- **강제 관리 파일 (항상 최신 동기화)**: `rust-toolchain.toml`, `rustfmt.toml`, `docs/rules.md`, `scripts/verify-guardrails.sh`
 - **커스터마이즈 허용 파일 (기존 파일이 있으면 덮어쓰지 않고 `.rust-kit-new` 생성, `--force` 시 덮어쓰기)**: `clippy.toml`, `justfile`, `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.github/pull_request_template.md`, `.github/zizmor.yml`
 - **디렉터리 (파일 단위 동기화, 소비자 추가 `local-*` 규칙 보존)**: `.githooks/`, `.semgrep/`, `rules/`
 
