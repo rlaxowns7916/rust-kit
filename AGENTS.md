@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.6.0`):
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.7.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
 For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, `rules/guidelines.md`, and `rules/testing.md`.
@@ -19,7 +19,8 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 - `runtime`: No-panic multi-threaded `tokio` runtime builder, graceful shutdown signal (`Ctrl+C` / `SIGTERM`), and span-propagating isolated task helpers (`join_isolated`, `spawn_isolated`, `spawn_blocking_isolated`).
 - `telemetry`: OpenTelemetry (W3C `TraceContextPropagator`) + `tracing` subscriber setup (`RUST_LOG`, `Pretty`/`Json`, optional `otlp` feature).
 - `http-client`: `reqwest` client builder backed by `rustls`, mandatory non-zero timeouts, and W3C `traceparent`/`tracestate` outbound injection (`inject_trace_context`, `with_trace_context`).
-- `web`: `axum` server starter (`/healthz`, `ApiResponse`/`ApiError`/`SystemCode` `9xxx` envelope, 404 JSON fallback, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
+- `web`: `axum` server starter (`/healthz`, `ApiResponse`/`ApiError`/`SystemCode` `9xxx` envelope, 404 JSON fallback, optional `validation` feature with `ValidatedJson<T>` via `garde`, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
+- `db`: `sqlx` (`0.8.x`, `rustls`) database pool starter with mandatory non-zero timeouts, credential-free pool logging, optional `postgres`/`sqlite`/`macros` features, migration helpers, and `SELECT 1` readiness pings.
 - Keep each starter crate focused, minimal, and free of unrelated dependencies. Inherit workspace metadata and lints (`[lints] workspace = true`).
 
 ## Non-Negotiable Rules

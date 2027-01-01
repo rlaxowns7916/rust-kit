@@ -1,6 +1,6 @@
 # Adopted Pragmatic Rust Guidelines
 
-> `kit-version: 0.4.0`
+> `kit-version: 0.7.0`
 
 `rust-kit`은 [Microsoft Pragmatic Rust Guidelines (`microsoft/rust-guidelines`)](https://github.com/microsoft/rust-guidelines) 중 WebApp·네트워크 서비스·에이전트 도구·공용 라이브러리 품질에 직결되는 **Tier 1 항목**을 선별 차용합니다.
 충돌하는 항목에서는 **`rust-kit`의 zero-review / no-panic 기준이 항상 우선**합니다.
@@ -17,7 +17,7 @@
 | **`M-LOG-STRUCTURED`** | 로그 매크로 내부 `format!()` 대신 `tracing` 구조화 필드(`key = %val`) 사용 | `telemetry` 크레이트 (`tracing`) |
 | **`M-LOG-NOT-PRINT`** | 프로덕션 라이브러리/서비스는 `println!`/`eprintln!` 대신 텔레메트리 사용 | `clippy::print_stdout` / `print_stderr = "deny"` |
 | **`M-DOCUMENTED-MAGIC`** | 매직 넘버/타임아웃/임계값 상수는 이름·주석으로 근거 명시 | 예: `DEFAULT_TIMEOUT`, `DEFAULT_CONNECT_TIMEOUT` |
-| **`M-SMALLER-CRATES`** | 책임이 커지면 크레이트 분리. **레이어 의존은 실제 참조가 생길 때 근거와 함께 최소 허용** (미리 열지 않음) | `runtime`, `telemetry`, `http-client`, `web` (`Cargo.toml` 그래프로 컴파일 타임 강제) |
+| **`M-SMALLER-CRATES`** | 책임이 커지면 크레이트 분리. **레이어 의존은 실제 참조가 생길 때 근거와 함께 최소 허용** (미리 열지 않음) | `runtime`, `telemetry`, `http-client`, `web`, `db` (`Cargo.toml` 그래프로 컴파일 타임 강제) |
 | **`M-CARGO-WORKSPACE`** / **`M-CRATES-FLAT-FOLDER`** | 공통 설정·버전은 루트 `Cargo.toml` 워크스페이스에서 관리하고 크레이트는 `crates/` 아래 평탄 배치 | 루트 `Cargo.toml` + `crates/*` |
 | **`M-LATEST-EDITION`** / **`M-MSRV`** | 신규 크레이트는 최신 edition(`2024`) 사용, MSRV(`1.85`)는 보수적으로 상향 | `[workspace.package]` |
 
@@ -67,3 +67,10 @@
 | `M-PANIC-ON-BUG` (버그는 panic 허용) | **프로덕션 `unwrap`/`expect`/`panic`/`assert*` `-F` 차단** | 에이전트가 버그/검증을 패닉으로 흘려보내지 못하고 `Result`/`Option`으로 명시 처리하도록 강제 |
 | `M-PANIC-CONTINUATION` (최후의 수단으로 허용) | **애플리케이션 `catch_unwind`·`AssertUnwindSafe` `-F` 차단** | 외부 라이브러리 패닉 격리는 `runtime::spawn_isolated` / `spawn_blocking_isolated`(`JoinError::is_panic()`)로 단일화 |
 | `M-MACRO-*`, `M-FFI-*`, `M-SYS-CRATES` | **기본 규칙에서 제외** | 일반 WebApp·네트워크·에이전트 도구 범위 밖 |
+
+## 4. 애플리케이션 설정 원칙 (별도 `config` 크레이트 미제공)
+
+- `config.get("key")` 같은 문자열 조회 대신 `serde::Deserialize` 기반 **강타입 구조체**로 한 번에 역직렬화합니다.
+- 누락·파싱·범위 오류는 **`unwrap()` 없이 부팅 시점에 즉시 실패(Fail-Fast)** 합니다.
+- 비밀번호·토큰·API 키·DB URL 등 비밀값은 **`secrecy::SecretString`** (또는 마스킹된 `Debug`)으로 감싸 로그/트레이스 노출을 차단합니다.
+- 컨테이너 환경은 `envy`/`std::env::var`(+ 로컬 `dotenvy`)로 충분하며, 다중 프로필 파일 병합(`figment`/`config-rs`)이 2~3개 이상 서비스에서 반복될 때 공용 크레이트로 승격합니다.

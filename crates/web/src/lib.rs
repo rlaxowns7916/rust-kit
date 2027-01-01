@@ -21,6 +21,11 @@ use tracing_opentelemetry::OpenTelemetrySpanExt;
 pub mod response;
 pub use response::{ApiError, ApiResponse, SystemCode};
 
+#[cfg(feature = "validation")]
+pub mod validation;
+#[cfg(feature = "validation")]
+pub use validation::ValidatedJson;
+
 /// Default request timeout applied to incoming HTTP requests.
 pub const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 

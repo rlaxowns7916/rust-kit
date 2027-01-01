@@ -5,6 +5,7 @@ members = [
     "crates/telemetry",
     "crates/http-client",
     "crates/web",
+    "crates/db",
 ]
 
 [workspace.package]
@@ -20,6 +21,7 @@ runtime = { path = "crates/runtime" }
 telemetry = { path = "crates/telemetry" }
 http-client = { path = "crates/http-client" }
 web = { path = "crates/web" }
+db = { path = "crates/db" }
 
 # Shared external dependencies (pinned across workspace; pure-Rust TLS via rustls)
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "net", "time", "signal", "sync"] }
@@ -35,6 +37,8 @@ http = "1.6.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tower-http = { version = "0.7.1", features = ["timeout", "trace"] }
+garde = { version = "0.22.1", default-features = false, features = ["derive"] }
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio-rustls", "migrate"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
