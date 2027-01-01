@@ -91,13 +91,11 @@ mod tests {
             .expect("bind ephemeral port");
         let addr = listener.local_addr().expect("read local addr");
         let (tx, rx) = tokio::sync::oneshot::channel::<()>();
-        let server = tokio::spawn(crate::serve_with_shutdown(
-            listener,
-            test_router(),
-            async move {
-                let _ = rx.await.ok();
-            },
-        ));
+        let router = crate::base_router(&crate::ServerConfig::default(), test_router())
+            .expect("valid base router");
+        let server = tokio::spawn(crate::serve_with_shutdown(listener, router, async move {
+            let _ = rx.await.ok();
+        }));
 
         let mut stream = TcpStream::connect(addr).await.expect("connect to server");
         let raw_request = format!(

@@ -37,7 +37,7 @@ jobs:
         with:
           tool: cargo-machete,cargo-llvm-cov,zizmor
       - name: Scan GitHub Actions workflows (zizmor)
-        run: zizmor --offline --persona regular --min-severity high .github/workflows
+        run: zizmor --offline --config .github/zizmor.yml --persona regular --min-severity high .github/workflows
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy (production forbid gate)

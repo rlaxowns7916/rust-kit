@@ -7,8 +7,8 @@
 
 ## 관리 대상 가드레일 파일
 
-- **강제 관리 파일 (항상 최신 동기화)**: `.rust-kit-version`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `justfile`, `docs/rules.md`, `scripts/verify-guardrails.sh`
-- **커스터마이즈 허용 파일 (기존 파일이 있으면 덮어쓰지 않고 `.rust-kit-new` 생성, `--force` 시 덮어쓰기)**: `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.github/pull_request_template.md`
+- **강제 관리 파일 (항상 최신 동기화)**: `.rust-kit-version`, `rust-toolchain.toml`, `rustfmt.toml`, `docs/rules.md`, `scripts/verify-guardrails.sh`
+- **커스터마이즈 허용 파일 (기존 파일이 있으면 덮어쓰지 않고 `.rust-kit-new` 생성, `--force` 시 덮어쓰기)**: `clippy.toml`, `justfile`, `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.github/pull_request_template.md`
 - **디렉터리 (파일 단위 동기화, 소비자 추가 `local-*` 규칙 보존)**: `.githooks/`, `.semgrep/`, `rules/`
 
 > `Cargo.toml`의 `[workspace.lints]`와 프로젝트별 `AGENTS.md`는 소비자 프로젝트 고유 내용을 덮어쓰지 않도록 자동 덮어쓰기 대신 `scripts/verify-guardrails.sh`(실제 workspace 멤버의 `[lints] workspace = true` 검증 포함)로 강제합니다.

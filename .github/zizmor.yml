@@ -1,0 +1,7 @@
+# zizmor configuration for rust-kit workflows.
+# Action tags (`@vN`) are managed via Dependabot grouped updates, so
+# `unpinned-uses` is disabled here while all other high-severity audits
+# (template injection, excessive permissions, credential leaks) stay active.
+rules:
+  unpinned-uses:
+    disable: true

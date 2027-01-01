@@ -134,7 +134,13 @@ async fn not_found_handler() -> impl IntoResponse {
     ApiError::from_system_code(StatusCode::NOT_FOUND, SystemCode::ResourceNotFound)
 }
 
-/// Builds the base [`Router`] with a health endpoint, HTTP tracing linked to
+/// Wrapped [`Router`] guaranteed to have `rust-kit`'s default HTTP middleware
+/// (`/healthz`, JSON 404 fallback, W3C Trace Context tracing, and request timeout)
+/// applied via [`base_router`].
+#[derive(Debug, Clone)]
+pub struct BaseRouter(Router);
+
+/// Builds the base [`BaseRouter`] with a health endpoint, HTTP tracing linked to
 /// inbound W3C Trace Context headers, and timeout middleware.
 ///
 /// Merge application-specific routes onto this router (or pass them to [`serve`]).
@@ -143,7 +149,7 @@ async fn not_found_handler() -> impl IntoResponse {
 ///
 /// Returns [`Error::InvalidTimeout`] if `request_timeout` is zero or
 /// [`Error::InvalidHealthPath`] if `health_path` does not start with `'/'`.
-pub fn base_router(config: &ServerConfig, app_routes: Router) -> Result<Router, Error> {
+pub fn base_router(config: &ServerConfig, app_routes: Router) -> Result<BaseRouter, Error> {
     if config.request_timeout.is_zero() {
         return Err(Error::InvalidTimeout);
     }
@@ -161,17 +167,17 @@ pub fn base_router(config: &ServerConfig, app_routes: Router) -> Result<Router, 
             config.request_timeout,
         ));
 
-    Ok(router)
+    Ok(BaseRouter(router))
 }
 
-/// Serves `router` on an already-bound `listener` until `shutdown` resolves.
+/// Serves a policy-wrapped [`BaseRouter`] on an already-bound `listener` until `shutdown` resolves.
 ///
 /// # Errors
 ///
 /// Returns [`Error::Serve`] if Axum exits with an I/O error.
 pub async fn serve_with_shutdown<F>(
     listener: TcpListener,
-    router: Router,
+    router: BaseRouter,
     shutdown: F,
 ) -> Result<(), Error>
 where
@@ -181,7 +187,7 @@ where
         tracing::info!(addr = %local_addr, "HTTP server listening");
     }
 
-    axum::serve(listener, router)
+    axum::serve(listener, router.0)
         .with_graceful_shutdown(shutdown)
         .await
         .map_err(Error::Serve)
