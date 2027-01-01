@@ -13,6 +13,8 @@
 | **3. 의존 라이브러리에서 발생한 panic** | **`runtime::spawn_isolated` / `spawn_blocking_isolated`** (또는 `JoinError::is_panic()`)로 격리·기록 | 프로덕션 Clippy `-F` (`catch_unwind`, `AssertUnwindSafe` 영구 차단) |
 | **4. 예상하지 못한 panic** | 삼키거나 우회하지 않고 **장애 기록(구조화 로그/추적) 및 근본 원인 수정** | 프로덕션 Clippy `-F` (`catch_unwind`, `abort`, `exit` 차단) |
 
+> **누락된 필수 데이터에 가짜 기본값 금지**: no-panic 린트(`unwrap_used`, `expect_used`)를 피하려고 누락된 필수 값(예: 금액, 용량, 수신자 등)을 `.unwrap_or(0)` / `.unwrap_or_default()` 같은 가짜 기본값으로 채우지 않습니다. 정상 부재라면 명시적 미확인 상태(`"확인 불가"`, `Option::None`)로 표현하고, 검증·정책상 필수 값이라면 즉시 실패(`Result::Err` 또는 실패 결과)로 반환합니다.
+
 ## 에러 타입 설계 기준 (`M-ERRORS-CANONICAL-STRUCTS`, `M-FROM-ERROR`, `M-APP-ERROR`)
 
 - **라이브러리 크레이트 (`crates/*`)**:
