@@ -75,7 +75,7 @@
 
 - **Advisories**: vulnerability, unmaintained, unsound, notice, yanked 기본 차단
 - **Licenses**: 허용 목록(allowlist) 외 라이선스 차단 (`LicenseRef-Private` 워크스페이스 크레이트 제외)
-- **Bans**: 와일드카드(`*`) 의존성 금지, `openssl`/`openssl-sys` 금지 (`rustls` 권장), 중복 버전 경고
+- **Bans**: 와일드카드(`*`) 의존성 금지, 중복 버전 경고, 방향성과 상반되는 크레이트 차단 (`openssl`/`openssl-sys`/`native-tls`/`native-tls-sys` → `rustls`, `async-std` → `tokio`, `actix-web`/`rocket`/`warp` → `axum`, `failure`/`error-chain` → typed error/`thiserror`)
 - **Sources**: crates.io 공식 인덱스 외 임의 레지스트리/Git 출처 기본 차단
 
 ### 2.4 `gitleaks` (`.gitleaks.toml`)
