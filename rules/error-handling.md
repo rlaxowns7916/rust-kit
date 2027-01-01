@@ -23,6 +23,17 @@
   - 도메인 경계 밖의 최상위 조립 계층에서는 `anyhow` 등 앱 레벨 에러 크레이트를 사용할 수 있습니다. (`M-APP-ERROR`)
   - `main`은 `Result` 또는 `ExitCode`를 반환해 소멸자 및 텔레메트리 flush가 정상 실행되게 합니다.
 
+## HTTP 경계 노출·응답 원칙 (`web::ApiResponse` / `web::ApiError` / `SystemCode`)
+
+- **단일 변환 지점**: 핸들러는 도메인 흐름만 담고, HTTP 응답 변환은 `IntoResponse` 구현 한 곳(`web::ApiError`)으로 수렴시킵니다.
+- **실패 등급 분리**:
+  - **`ApiError::Business`** (호출자가 고칠 수 있는 실패): 스택 없이 `WARN` 로그 + `code`/`message` 그대로 노출 (`4xx`)
+  - **`ApiError::System`** / 미처리 예외 (인프라·내부 결함): 상세는 `ERROR` 로그에만 기록하고, 응답은 HTTP `500` + `9999` (`SystemCode::SystemError`)로 은닉
+- **응답 봉투 & 코드 대역 규약**:
+  - 성공·실패 모두 `{ code, message, data }` 단일 봉투 사용 (`data: None` on error)
+  - `0000`: 성공, `1xxx`~`8xxx`: 서비스별 도메인 코드(빈 껍데기 도메인 코드는 킷에 선점하지 않음), `9xxx`: `rust-kit` 공통 시스템/프로토콜 코드(`SystemCode`)
+- **표준 `4xx` 보존**: `404`/`405`/`415` 등 프레임워크 표준 `4xx`를 catch-all `500`으로 삼키지 않고, 원래 상태 코드를 유지한 채 `ApiResponse` 봉투로 감쌉니다.
+
 ## 외부 라이브러리 panic 격리 패턴 (권장)
 
 애플리케이션 코드에서 `std::panic::catch_unwind`를 직접 쓰지 않고, `runtime` 크레이트의 Tokio 태스크 경계 헬퍼를 사용합니다.

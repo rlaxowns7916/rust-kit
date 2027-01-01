@@ -17,7 +17,7 @@
 | **`M-LOG-STRUCTURED`** | 로그 매크로 내부 `format!()` 대신 `tracing` 구조화 필드(`key = %val`) 사용 | `telemetry` 크레이트 (`tracing`) |
 | **`M-LOG-NOT-PRINT`** | 프로덕션 라이브러리/서비스는 `println!`/`eprintln!` 대신 텔레메트리 사용 | `clippy::print_stdout` / `print_stderr = "deny"` |
 | **`M-DOCUMENTED-MAGIC`** | 매직 넘버/타임아웃/임계값 상수는 이름·주석으로 근거 명시 | 예: `DEFAULT_TIMEOUT`, `DEFAULT_CONNECT_TIMEOUT` |
-| **`M-SMALLER-CRATES`** | 책임이 커지면 크레이트 분리 | `runtime`, `telemetry`, `http-client`, `web` |
+| **`M-SMALLER-CRATES`** | 책임이 커지면 크레이트 분리. **레이어 의존은 실제 참조가 생길 때 근거와 함께 최소 허용** (미리 열지 않음) | `runtime`, `telemetry`, `http-client`, `web` (`Cargo.toml` 그래프로 컴파일 타임 강제) |
 | **`M-CARGO-WORKSPACE`** / **`M-CRATES-FLAT-FOLDER`** | 공통 설정·버전은 루트 `Cargo.toml` 워크스페이스에서 관리하고 크레이트는 `crates/` 아래 평탄 배치 | 루트 `Cargo.toml` + `crates/*` |
 | **`M-LATEST-EDITION`** / **`M-MSRV`** | 신규 크레이트는 최신 edition(`2024`) 사용, MSRV(`1.85`)는 보수적으로 상향 | `[workspace.package]` |
 

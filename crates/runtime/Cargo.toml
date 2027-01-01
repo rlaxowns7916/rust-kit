@@ -1,6 +1,6 @@
 [package]
 name = "runtime"
-description = "No-panic Tokio runtime builder, graceful shutdown, and isolated task execution helpers."
+description = "No-panic Tokio runtime builder, graceful shutdown, and span-propagating isolated task helpers."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,9 +9,11 @@ publish.workspace = true
 
 [dependencies]
 tokio.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros"] }
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
