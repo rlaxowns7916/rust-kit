@@ -18,6 +18,7 @@ tracing.workspace = true
 tracing-opentelemetry.workspace = true
 
 [dev-dependencies]
+http-client.workspace = true
 opentelemetry_sdk.workspace = true
 tokio = { workspace = true, features = ["macros", "io-util"] }
 tracing-subscriber.workspace = true

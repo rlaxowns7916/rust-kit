@@ -44,3 +44,17 @@ rules:
     metadata:
       category: maintainability
     pattern-regex: '#\[ignore\]'
+
+  - id: rust-no-detached-spawn
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid discarding a Tokio `JoinHandle` (`let _ = tokio::spawn(...)`).
+      Use `runtime::spawn_isolated`, `JoinSet`, or inspect `JoinError::is_panic()`
+      so task panics are never silently lost.
+    metadata:
+      category: reliability
+    pattern-either:
+      - pattern: let _ = tokio::spawn(...);
+      - pattern: let _ = tokio::task::spawn(...);
+      - pattern: let _ = tokio::task::spawn_blocking(...);

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Verify that required rust-kit guardrail files and Cargo lint declarations
-# are present and intact in the current repository.
+# Verify that required rust-kit guardrail files, Cargo lint declarations, and
+# zero-review enforcement flags are present and intact.
 
 failures=0
 
@@ -33,6 +33,16 @@ check_dir_nonempty() {
     fi
 }
 
+check_contains() {
+    local path="$1"
+    local pattern="$2"
+    local description="$3"
+    if [[ -f "$path" ]] && ! grep -qE -- "$pattern" "$path"; then
+        echo "[guardrails] MISSING requirement in $path: $description" >&2
+        failures=$((failures + 1))
+    fi
+}
+
 REQUIRED_FILES=(
     ".rust-kit-version"
     "rust-toolchain.toml"
@@ -59,23 +69,35 @@ check_exec ".githooks/pre-push"
 check_dir_nonempty ".semgrep/rules"
 check_dir_nonempty "rules"
 
+# Deep integrity checks on Cargo.toml [workspace.lints]
 if [[ -f "Cargo.toml" ]]; then
-    if ! grep -q '^\[workspace\.lints\.rust\]' Cargo.toml; then
-        echo "[guardrails] MISSING [workspace.lints.rust] in Cargo.toml" >&2
-        failures=$((failures + 1))
-    fi
-    if ! grep -q '^\[workspace\.lints\.clippy\]' Cargo.toml; then
-        echo "[guardrails] MISSING [workspace.lints.clippy] in Cargo.toml" >&2
-        failures=$((failures + 1))
-    fi
-    if ! grep -q 'unsafe_code[[:space:]]*=[[:space:]]*"forbid"' Cargo.toml; then
-        echo "[guardrails] Cargo.toml must keep unsafe_code = \"forbid\"" >&2
-        failures=$((failures + 1))
-    fi
+    check_contains "Cargo.toml" '^\[workspace\.lints\.rust\]' "[workspace.lints.rust]"
+    check_contains "Cargo.toml" '^\[workspace\.lints\.clippy\]' "[workspace.lints.clippy]"
+    check_contains "Cargo.toml" 'unsafe_code[[:space:]]*=[[:space:]]*"forbid"' 'unsafe_code = "forbid"'
+    check_contains "Cargo.toml" 'disallowed_methods[[:space:]]*=[[:space:]]*"deny"' 'disallowed_methods = "deny"'
+    check_contains "Cargo.toml" 'disallowed_macros[[:space:]]*=[[:space:]]*"deny"' 'disallowed_macros = "deny"'
+    check_contains "Cargo.toml" 'disallowed_types[[:space:]]*=[[:space:]]*"deny"' 'disallowed_types = "deny"'
+    check_contains "Cargo.toml" 'unwrap_used[[:space:]]*=[[:space:]]*"deny"' 'unwrap_used = "deny"'
+    check_contains "Cargo.toml" 'expect_used[[:space:]]*=[[:space:]]*"deny"' 'expect_used = "deny"'
 else
     echo "[guardrails] MISSING Cargo.toml" >&2
     failures=$((failures + 1))
 fi
+
+# Deep integrity checks on zero-review enforcement flags
+check_contains "justfile" '--disable-nosem' 'Semgrep --disable-nosem flag'
+check_contains "justfile" '-F clippy::disallowed_methods' 'Clippy -F disallowed_methods gate'
+check_contains "justfile" '-F clippy::disallowed_macros' 'Clippy -F disallowed_macros gate'
+check_contains "justfile" '-F clippy::disallowed_types' 'Clippy -F disallowed_types gate'
+
+for wf in ".github/workflows/ci.yml" ".github/workflows/reusable-ci.yml"; do
+    if [[ -f "$wf" ]]; then
+        check_contains "$wf" '--disable-nosem' 'Semgrep --disable-nosem flag'
+        check_contains "$wf" '-F clippy::disallowed_methods' 'Clippy -F disallowed_methods gate'
+        check_contains "$wf" '-F clippy::disallowed_macros' 'Clippy -F disallowed_macros gate'
+        check_contains "$wf" '-F clippy::disallowed_types' 'Clippy -F disallowed_types gate'
+    fi
+done
 
 if [[ "$failures" -gt 0 ]]; then
     echo "[guardrails] FAILED with $failures issue(s)." >&2

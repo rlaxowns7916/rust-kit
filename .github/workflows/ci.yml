@@ -49,6 +49,12 @@ jobs:
         run: cargo clippy --workspace --tests --all-features -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features
+      - name: Install cargo-machete
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-machete
+      - name: Check unused dependencies
+        run: cargo machete
       - name: Build (Release)
         run: cargo build --workspace --release
 
