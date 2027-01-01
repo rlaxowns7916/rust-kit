@@ -50,8 +50,19 @@ wildcards = "deny"
 allow-wildcard-paths = true
 highlight = "all"
 deny = [
+    # TLS: pure-Rust TLS only
     { crate = "openssl", use-instead = "rustls" },
     { crate = "openssl-sys", use-instead = "rustls" },
+    { crate = "native-tls", use-instead = "rustls" },
+    { crate = "native-tls-sys", use-instead = "rustls" },
+    # Async runtime & web framework standardization
+    { crate = "async-std", use-instead = "tokio" },
+    { crate = "actix-web", use-instead = "axum" },
+    { crate = "rocket", use-instead = "axum" },
+    { crate = "warp", use-instead = "axum" },
+    # Legacy error crates
+    { crate = "failure", use-instead = "typed error enum / thiserror" },
+    { crate = "error-chain", use-instead = "typed error enum / thiserror" },
 ]
 skip = [
     # { crate = "example@0.1.0", reason = "Transitive pin from upstream" },

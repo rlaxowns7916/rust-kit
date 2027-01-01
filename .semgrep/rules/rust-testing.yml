@@ -1,0 +1,56 @@
+# kit-version: 0.6.0
+rules:
+  - id: rust-test-real-clock
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid calling the real system clock directly in tests (`SystemTime::now`,
+      `Instant::now`, `Utc::now`, `Local::now`). Inject a clock/trait or use
+      `tokio::time::pause()` + `tokio::time::advance()` for deterministic tests.
+    metadata:
+      category: reliability
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              #[test]
+              fn $FN(...) {
+                ...
+              }
+          - pattern-inside: |
+              #[tokio::test]
+              async fn $FN(...) {
+                ...
+              }
+      - pattern-either:
+          - pattern: std::time::SystemTime::now()
+          - pattern: SystemTime::now()
+          - pattern: std::time::Instant::now()
+          - pattern: Instant::now()
+          - pattern: chrono::Utc::now()
+          - pattern: Utc::now()
+          - pattern: chrono::Local::now()
+          - pattern: Local::now()
+
+  - id: rust-test-thread-sleep
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid `std::thread::sleep` in tests; it makes suites slow and flaky.
+      Prefer channels, `oneshot`/signals, or `tokio::time::pause()` + `advance()`.
+    metadata:
+      category: reliability
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              #[test]
+              fn $FN(...) {
+                ...
+              }
+          - pattern-inside: |
+              #[tokio::test]
+              async fn $FN(...) {
+                ...
+              }
+      - pattern-either:
+          - pattern: std::thread::sleep(...)
+          - pattern: thread::sleep(...)

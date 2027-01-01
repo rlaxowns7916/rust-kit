@@ -12,6 +12,7 @@ setup:
     @echo "Checking required tools..."
     @command -v cargo-deny >/dev/null 2>&1 || echo "Install cargo-deny: cargo install --locked cargo-deny (or brew install cargo-deny)"
     @command -v cargo-machete >/dev/null 2>&1 || echo "Install cargo-machete: cargo install --locked cargo-machete (or brew install cargo-machete)"
+    @command -v cargo-mutants >/dev/null 2>&1 || echo "Install cargo-mutants: cargo install --locked cargo-mutants"
     @command -v semgrep >/dev/null 2>&1 || echo "Install semgrep: brew install semgrep (or pipx install semgrep)"
     @command -v gitleaks >/dev/null 2>&1 || echo "Install gitleaks: brew install gitleaks"
 
@@ -50,6 +51,10 @@ lint:
 # Run all workspace tests
 test:
     cargo test --workspace --all-features
+
+# Run mutation testing to measure test effectiveness
+mutants:
+    cargo mutants --workspace --all-features
 
 # Check dependency advisories, licenses, bans, and sources
 deny:

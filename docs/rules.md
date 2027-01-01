@@ -1,9 +1,9 @@
 # rust-kit Rules
 
-> `kit-version: 0.4.0`
+> `kit-version: 0.6.0`
 
 이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
-동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md), 비동기 패턴은 [`rules/async.md`](../rules/async.md), Microsoft Pragmatic Rust Guidelines 차용/오버라이드 기준은 [`rules/guidelines.md`](../rules/guidelines.md)를 참고하세요.
+동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md), 비동기 패턴은 [`rules/async.md`](../rules/async.md), 테스트 컨벤션은 [`rules/testing.md`](../rules/testing.md), Microsoft Pragmatic Rust Guidelines 차용/오버라이드 기준은 [`rules/guidelines.md`](../rules/guidelines.md)를 참고하세요.
 요약본은 루트 [`AGENTS.md`](../AGENTS.md)에 두고, 상세 기준은 이 문서에서 관리합니다.
 
 ## 1. 도구별 역할 분리
@@ -37,7 +37,8 @@
 - **권장 경고 (`warn`, CI에서는 `-D warnings`로 실패 처리)**
   - `missing_docs`, `missing_debug_implementations`, `unreachable_pub`, `missing_panics_doc`
   - `clippy::suspicious`, `clippy::perf`, `clippy::complexity`, `clippy::style`
-  - 선별 `pedantic`: `must_use_candidate`, `cast_possible_truncation`, `cast_sign_loss`, `cast_precision_loss`, `wildcard_imports`, `needless_pass_by_value`, `manual_let_else`, `redundant_else`, `inefficient_to_string`, `large_types_passed_by_value`, `rc_buffer`
+  - `wildcard_enum_match_arm = "deny"` (내부 `enum`은 `_ =>` 대신 전 variant 명시; 외부 `#[non_exhaustive]` enum만 `#[expect(clippy::wildcard_enum_match_arm, reason = "...")]`로 예외 허용)
+  - 선별 `pedantic`/컨벤션: `must_use_candidate`, `cast_possible_truncation`, `cast_sign_loss`, `cast_precision_loss`, `wildcard_imports`, `match_wildcard_for_single_variants`, `match_same_arms`, `enum_glob_use`, `fn_params_excessive_bools`, `needless_pass_by_value`, `trivially_copy_pass_by_ref`, `manual_let_else`, `redundant_else`, `redundant_closure_for_method_calls`, `inefficient_to_string`, `large_types_passed_by_value`, `rc_buffer`, `clone_on_ref_ptr`, `use_self`, `unnecessary_wraps`
 - **테스트 모듈 완화 (`clippy.toml`)**
   - `allow-unwrap-in-tests`, `allow-expect-in-tests`, `allow-panic-in-tests`, `allow-indexing-slicing-in-tests`, `allow-dbg-in-tests`, `allow-print-in-tests`를 `true`로 설정해 테스트 작성 편의성을 유지합니다.
 
@@ -64,6 +65,9 @@
 - `dockerfile-security.yml`
   - `dockerfile-avoid-latest-tag` (`WARNING`): 베이스 이미지 `:latest` 태그 금지
   - `dockerfile-avoid-root-user` (`WARNING`): `USER root` / `USER 0` 실행 경고
+- `rust-testing.yml`
+  - `rust-test-real-clock` (`WARNING`): 테스트 내 `SystemTime::now`/`Instant::now`/`Utc::now`/`Local::now` 직접 호출 경고 (MockClock 또는 `tokio::time::pause()` 사용)
+  - `rust-test-thread-sleep` (`WARNING`): 테스트 내 `std::thread::sleep` 경고
 
 새 룰을 추가하거나 수정할 때는 반드시 `.semgrep/tests/`에 `// ruleid:` / `// ok:` 케이스를 함께 작성합니다.
 
@@ -71,7 +75,7 @@
 
 - **Advisories**: vulnerability, unmaintained, unsound, notice, yanked 기본 차단
 - **Licenses**: 허용 목록(allowlist) 외 라이선스 차단 (`LicenseRef-Private` 워크스페이스 크레이트 제외)
-- **Bans**: 와일드카드(`*`) 의존성 금지, `openssl`/`openssl-sys` 금지 (`rustls` 권장), 중복 버전 경고
+- **Bans**: 와일드카드(`*`) 의존성 금지, 중복 버전 경고, 방향성과 상반되는 크레이트 차단 (`openssl`/`openssl-sys`/`native-tls`/`native-tls-sys` → `rustls`, `async-std` → `tokio`, `actix-web`/`rocket`/`warp` → `axum`, `failure`/`error-chain` → typed error/`thiserror`)
 - **Sources**: crates.io 공식 인덱스 외 임의 레지스트리/Git 출처 기본 차단
 
 ### 2.4 `gitleaks` (`.gitleaks.toml`)
