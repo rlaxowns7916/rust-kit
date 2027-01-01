@@ -75,5 +75,5 @@
 - 비밀번호·토큰·API 키·DB URL 등 비밀값은 **`secrecy::SecretString`** (또는 마스킹된 `Debug`)으로 감싸 로그/트레이스 노출을 차단합니다.
 - 컨테이너 환경은 `envy`/`std::env::var`(+ 로컬 `dotenvy`)로 충분하며, 다중 프로필 파일 병합(`figment`/`config-rs`)이 2~3개 이상 서비스에서 반복될 때 공용 크레이트로 승격합니다.
 - Semgrep `rust-no-direct-env-var` 규칙이 `std::env::var` 호출을 `src/main.rs`로만 제한하므로, `src/config.rs`에는 `Config::from_lookup(impl FnMut(&str) -> Result<Option<String>, E>)` 형태의 순수 파서를 두고 `src/main.rs`에서만 `std::env::var`의 `NotPresent`는 `Ok(None)`으로, `NotUnicode`는 `Err`로 구분해 전달합니다(Fail-Fast).
-  - 이때 `src/main.rs`에서 수동 `match key { ... _ => Ok(None) }`로 키를 열거하면 신규 설정 키가 조용히 무시될 수 있으므로, **`Config::from_lookup`에 `std::env::var` 래퍼를 직접 전달하거나 `src/config.rs`의 키 목록 상수(`KNOWN_ENV_KEYS`)를 단일 소스로 공유**합니다.
+  - 이때 `src/main.rs`에서 수동 `match key { ... _ => Ok(None) }`로 키를 열거하면 신규 설정 키가 조용히 무시될 수 있으므로, **`Config::from_lookup`에 `std::env::var` 래퍼를 직접 전달하는 것을 기본**으로 합니다. (허용 목록 `KNOWN_ENV_KEYS`를 써야 한다면, 조건부 조회 경로까지 실행해 파서가 조회한 모든 키가 목록에 포함되는지 단위 테스트로 검증합니다.)
 - 바이너리 크레이트에서 도메인 모듈과 유닛 테스트가 `-D warnings` 하에서 `dead_code`나 `clippy --lib` 미지원 오류를 내지 않도록, 얇은 `src/lib.rs` + `src/main.rs` 구조를 기본으로 권장합니다.
