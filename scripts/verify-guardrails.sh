@@ -99,10 +99,12 @@ for wf in ".github/workflows/ci.yml" ".github/workflows/reusable-ci.yml"; do
     fi
 done
 
-# Verify every real Cargo workspace member inherits `[lints] workspace = true`.
+# Verify every real Cargo workspace member inherits `[lints] workspace = true`
+# and no profile sets `panic = "abort"` (which disables Tokio task panic isolation).
 if [[ -f "Cargo.toml" ]] && command -v cargo >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
     if ! python3 - <<'PY'
 import json
+import os
 import subprocess
 import sys
 import tomllib
@@ -113,7 +115,20 @@ raw = subprocess.check_output(
 )
 metadata = json.loads(raw)
 workspace_members = set(metadata.get("workspace_members", []))
+root_manifest = os.path.join(metadata.get("workspace_root", "."), "Cargo.toml")
 missing = []
+abort_profiles = []
+
+def check_profiles(manifest_path, data):
+    profiles = data.get("profile")
+    if not isinstance(profiles, dict):
+        return
+    for name, cfg in profiles.items():
+        if isinstance(cfg, dict) and cfg.get("panic") == "abort":
+            abort_profiles.append(f"[profile.{name}] panic = \"abort\" ({manifest_path})")
+
+with open(root_manifest, "rb") as fh:
+    check_profiles(root_manifest, tomllib.load(fh))
 
 for pkg in metadata.get("packages", []):
     if pkg.get("id") not in workspace_members:
@@ -124,10 +139,22 @@ for pkg in metadata.get("packages", []):
     lints = data.get("lints")
     if not (isinstance(lints, dict) and lints.get("workspace") is True):
         missing.append(f"{pkg['name']} ({manifest})")
+    if os.path.abspath(manifest) != os.path.abspath(root_manifest):
+        check_profiles(manifest, data)
 
+failed = False
 if missing:
     for item in missing:
         print(f"[guardrails] MISSING `[lints] workspace = true` in {item}", file=sys.stderr)
+    failed = True
+if abort_profiles:
+    for item in abort_profiles:
+        print(
+            f"[guardrails] FORBIDDEN {item}: keep unwind mode so runtime::spawn_isolated works",
+            file=sys.stderr,
+        )
+    failed = True
+if failed:
     sys.exit(1)
 PY
     then
