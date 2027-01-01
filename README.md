@@ -41,7 +41,7 @@ CI에서는 재사용 워크플로를 호출해 검증 절차를 중앙 관리�
 ```yaml
 jobs:
   ci:
-    uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.4.0
+    uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.6.0
 ```
 
 ### 2. 필요한 크레이트만 의존성 추가

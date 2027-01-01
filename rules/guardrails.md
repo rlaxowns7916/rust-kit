@@ -1,6 +1,6 @@
 # Guardrails & Sync Policy
 
-> `kit-version: 0.4.0`
+> `kit-version: 0.6.0`
 
 이 디렉터리(`rules/`)는 `rust-kit`에서 관리하는 **공통 정책 문서**를 담습니다.
 새 프로젝트나 기존 소비자 프로젝트는 `scripts/sync-rules.sh`를 실행해 이 디렉터리와 `.semgrep/`을 포함한 가드레일 세트 전체를 동기화할 수 있습니다.
@@ -28,6 +28,6 @@
    ```
 3. CI에서 중앙 워크플로를 쓰고 있다면 태그만 갱신:
    ```yaml
-   uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.4.0
+   uses: rlaxowns7916/rust-kit/.github/workflows/reusable-ci.yml@v0.6.0
    ```
 4. 누락 방지는 `scripts/verify-guardrails.sh` (`just guardrails` / CI `guardrails` job)가 담당합니다.

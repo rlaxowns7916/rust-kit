@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (PR #9)
+## Unreleased (PR #10)
+
+- Enforce compile-time coding conventions in `Cargo.toml [workspace.lints.clippy]`:
+  - `wildcard_enum_match_arm = "deny"` (exhaustive enum matching; external `#[non_exhaustive]` enums may use `#[expect]`)
+  - `match_wildcard_for_single_variants`, `match_same_arms`, `enum_glob_use`, `fn_params_excessive_bools`, `trivially_copy_pass_by_ref`, `redundant_closure_for_method_calls`, `clone_on_ref_ptr`, `use_self`, `unnecessary_wraps` (`warn`, failed by `-D warnings` in CI).
+- Bump `.rust-kit-version` to `0.6.0`.
+
+## v0.5.0 (PR #9)
 
 - Consolidate GitHub Actions CI (`ci.yml` and `reusable-ci.yml`) from 8 jobs into 4 grouped jobs (`rust`, `deny`, `semgrep`, `gitleaks`).
 - Deepen `scripts/verify-guardrails.sh` to verify core `[workspace.lints]` rules, `-F` Clippy forbid flags, and `--disable-nosem`.
