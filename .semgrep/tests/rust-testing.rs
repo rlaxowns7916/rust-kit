@@ -58,4 +58,33 @@ fn allows_asserted_let_else_return_in_tests() {
     let Some(_app_err) = err else {
         return;
     };
+
+    assert!(res.is_err());
+    // ok: rust-test-silent-let-else-return
+    let Err(_err) = res else {
+        return;
+    };
+}
+
+#[test]
+fn catches_let_else_after_unrelated_assert() {
+    assert!(true);
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_val) = opt else {
+        return;
+    };
+
+    assert!(other.is_ok());
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_val2) = opt else {
+        return;
+    };
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn catches_silent_let_else_in_configured_tokio_test() {
+    // ruleid: rust-test-silent-let-else-return
+    let Ok(_val) = res else {
+        return;
+    };
 }

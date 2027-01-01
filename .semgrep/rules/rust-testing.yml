@@ -77,17 +77,36 @@ rules:
               async fn $FN(...) {
                 ...
               }
+          - pattern-inside: |
+              #[tokio::test(...)]
+              async fn $FN(...) {
+                ...
+              }
       - pattern-either:
-          - pattern: |
-              let Some($VAL) = $EXPR else { return; };
-          - pattern: |
-              let Ok($VAL) = $EXPR else { return; };
-          - pattern: |
-              let Err($VAL) = $EXPR else { return; };
-      - pattern-not-inside: |
-          {
-            ...
-            assert!(...);
-            let $PAT = $EXPR else { return; };
-            ...
-          }
+          - patterns:
+              - pattern: |
+                  let Some($VAL) = $EXPR else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_some());
+                  let Some($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_some(), ...);
+                  let Some($VAL) = $B else { return; };
+          - patterns:
+              - pattern: |
+                  let Ok($VAL) = $EXPR else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_ok());
+                  let Ok($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_ok(), ...);
+                  let Ok($VAL) = $B else { return; };
+          - patterns:
+              - pattern: |
+                  let Err($VAL) = $EXPR else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_err());
+                  let Err($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.is_err(), ...);
+                  let Err($VAL) = $B else { return; };
