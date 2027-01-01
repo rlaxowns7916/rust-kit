@@ -23,7 +23,7 @@
 ### 2.1 Rust / Clippy (`Cargo.toml [workspace.lints]`)
 
 - **강제 차단 (`forbid` / `deny`) — no-panic 기준**
-  - `unsafe_code = "forbid"` (FFI 등 불가피한 경우에만 별도 크레이트 분리 및 합의 후 완화)
+  - `unsafe_code = "forbid"`, `non_ascii_idents = "forbid"` (FFI 등 불가피한 경우에만 별도 크레이트 분리 및 합의 후 완화)
   - `clippy::correctness = "deny"`
   - `unwrap_used`, `expect_used`, `unwrap_in_result`, `panic`, `panic_in_result_fn`, `unreachable`, `todo`, `unimplemented`, `dbg_macro`, `exit`
   - `disallowed_methods` (`clippy.toml`): `std::process::abort`, `std::process::exit`, `std::panic::catch_unwind` 금지 (외부 라이브러리 패닉은 `runtime::spawn_isolated` / `spawn_blocking_isolated`로 격리)
@@ -31,14 +31,14 @@
   - 프로덕션(`--lib --bins`) Clippy 실행 시 `-F`(`forbid`)로 강제하여 `#[allow]`/`#[expect]` 우회를 차단합니다.
   - `disallowed_macros` (`clippy.toml`): 프로덕션 `assert*!` / `debug_assert*!` 금지 (테스트 모듈은 `#[expect(clippy::disallowed_macros, reason = "...")]`로 허용)
   - `indexing_slicing`, `string_slice`, `get_unwrap`, `fallible_impl_from` (`x[i]`, `&s[a..b]` 대신 `.get(...)` / `TryFrom` 강제)
-  - `await_holding_lock`, `let_underscore_must_use`, `unused_must_use`
+  - `await_holding_lock`, `await_holding_refcell_ref`, `mem_forget`, `let_underscore_must_use`, `unused_must_use`
   - `print_stdout`, `print_stderr` (라이브러리·서비스 오염 방지; CLI 엔트리포인트는 `#[expect]`로 제한 허용)
   - *(선택 강화)*: 금융/암호/안전 핵심 크레이트에서는 `arithmetic_side_effects = "deny"`(주석으로 대기)를 추가 활성화해 오버플로우/0 나눗셈 패닉까지 차단할 수 있습니다.
 - **권장 경고 (`warn`, CI에서는 `-D warnings`로 실패 처리)**
-  - `missing_docs`, `missing_debug_implementations`, `unreachable_pub`, `missing_panics_doc`
+  - `missing_docs`, `missing_debug_implementations`, `unreachable_pub`, `unnameable_types`, `missing_panics_doc`
   - `clippy::suspicious`, `clippy::perf`, `clippy::complexity`, `clippy::style`
   - `wildcard_enum_match_arm = "deny"` (내부 `enum`은 `_ =>` 대신 전 variant 명시; 외부 `#[non_exhaustive]` enum만 `#[expect(clippy::wildcard_enum_match_arm, reason = "...")]`로 예외 허용)
-  - 선별 `pedantic`/컨벤션: `must_use_candidate`, `cast_possible_truncation`, `cast_sign_loss`, `cast_precision_loss`, `wildcard_imports`, `match_wildcard_for_single_variants`, `match_same_arms`, `enum_glob_use`, `fn_params_excessive_bools`, `needless_pass_by_value`, `trivially_copy_pass_by_ref`, `manual_let_else`, `redundant_else`, `redundant_closure_for_method_calls`, `inefficient_to_string`, `large_types_passed_by_value`, `rc_buffer`, `clone_on_ref_ptr`, `use_self`, `unnecessary_wraps`
+  - 선별 `pedantic`/컨벤션: `must_use_candidate`, `cast_possible_truncation`, `cast_possible_wrap`, `cast_sign_loss`, `cast_precision_loss`, `cast_lossless`, `large_futures`, `wildcard_imports`, `match_wildcard_for_single_variants`, `match_same_arms`, `enum_glob_use`, `fn_params_excessive_bools`, `needless_pass_by_value`, `trivially_copy_pass_by_ref`, `manual_let_else`, `redundant_else`, `redundant_closure_for_method_calls`, `inefficient_to_string`, `large_types_passed_by_value`, `rc_buffer`, `clone_on_ref_ptr`, `use_self`, `unnecessary_wraps`
 - **테스트 모듈 완화 (`clippy.toml`)**
   - `allow-unwrap-in-tests`, `allow-expect-in-tests`, `allow-panic-in-tests`, `allow-indexing-slicing-in-tests`, `allow-dbg-in-tests`, `allow-print-in-tests`를 `true`로 설정해 테스트 작성 편의성을 유지합니다.
 
