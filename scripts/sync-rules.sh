@@ -49,6 +49,7 @@ CUSTOMIZABLE_FILES=(
     "deny.toml"
     ".gitleaks.toml"
     ".semgrepignore"
+    ".github/pull_request_template.md"
 )
 
 MANAGED_DIRS=(
