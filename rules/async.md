@@ -23,3 +23,4 @@ Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsof
 5. **락 경계**: `.await`를 넘어 동기 락(`std::sync::MutexGuard` 등)을 보유하지 않습니다 (`clippy::await_holding_lock = "deny"`).
 6. **`M-TYPES-SEND` / `M-SERVICES-CLONE`**: 태스크로 넘기는 타입은 `Send`(+ 필요 시 `Sync + 'static`)를 유지하고, 공유 서비스/클라이언트는 `Arc<Inner>` 등 저렴한 `Clone`을 제공합니다.
 7. **태스크 패닉 격리 및 스팬 전파**: `runtime::spawn_isolated` / `spawn_blocking_isolated`는 호출자의 `tracing` 스팬(OTel `trace_id` 포함)을 자동 전파하고 `JoinError::is_panic()`으로 패닉을 격리합니다. 직접 `spawn` / `JoinSet`을 쓸 때도 스팬 전파와 `is_panic()` 확인을 유지합니다. ([`error-handling.md`](error-handling.md) 참조)
+8. **런타임 비의존 재시도·지연 유틸리티**: 공통 재시도/백오프 로직은 `tokio::time::sleep`에 직접 의존하는 대신 `sleep: impl FnMut(Duration) -> Fut` 클로저를 주입받도록 설계합니다. 소비자 크레이트가 `tokio`를 직접 의존성에 추가하지 않아도 되며, 테스트에서 실제 대기 없이 결정론적으로 검증할 수 있습니다.

@@ -42,3 +42,25 @@ proptest! {
 
 - 로컬 실행: `just mutants`
 - CI 실행: `.github/workflows/mutation.yml` (매주 월요일 03:00 UTC + `workflow_dispatch` 수동 실행 — 일반 PR 시간·쿼터 부담 방지)
+
+## 4. 실패를 보장하는 단언 (`let ... else { return; }` 금지)
+
+프로덕션 no-panic 린트(`unwrap_used`, `expect_used`)를 피하려고 테스트에서 `let Some(x) = opt else { return; };` 패턴을 쓰면, 기대와 달리 `None` / `Ok`가 반환될 때 **조용히 통과(false green)**합니다.
+
+- **권장**:
+  - `Option`/`Result` 분해 전 `assert!(err.is_some());` 또는 `assert!(result.is_err());`로 먼저 실패를 보장합니다.
+  - 또는 `assert_eq!` / `match`의 반대 분기에서 명시적으로 테스트를 실패시킵니다 (`#[expect(clippy::disallowed_macros, reason = "...")]` 범위 내 `panic!` / `assert!` 사용).
+
+```rust
+// 피해야 할 패턴 (Ok가 반환되어도 테스트가 통과함)
+let Some(app_err) = result.err() else {
+    return;
+};
+
+// 권장 패턴
+let err = result.err();
+assert!(err.is_some(), "expected error, got Ok");
+let Some(app_err) = err else {
+    return;
+};
+```

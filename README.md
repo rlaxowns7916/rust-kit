@@ -1,6 +1,6 @@
 # rust-kit
 
-개인/내부용 private **모듈형 Rust Starter Kit** 저장소입니다.
+**모듈형 Rust Starter Kit** 저장소(public)입니다.
 Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용 가능한 **공용 크레이트**를 한 곳에 모아두고, 새 프로젝트를 시작할 때 필요한 모듈만 골라 사용합니다.
 
 ## 포함된 크레이트 (`crates/`)
@@ -55,7 +55,7 @@ telemetry = { git = "https://github.com/rlaxowns7916/rust-kit", branch = "main" 
 web = { git = "https://github.com/rlaxowns7916/rust-kit", branch = "main" }
 ```
 
-> `Cargo.lock`이 정확한 커밋 SHA를 자동으로 고정합니다. private Git 의존성을 사용할 때는 소비자 저장소의 `deny.toml` `[sources].allow-git`에 `https://github.com/rlaxowns7916/rust-kit`을 추가하고, CI에서 private repo 접근 토큰/Deploy Key를 설정하세요.
+> `Cargo.lock`이 정확한 커밋 SHA를 자동으로 고정합니다. 소비자 저장소의 `deny.toml` `[sources].allow-git`에 `https://github.com/rlaxowns7916/rust-kit`을 추가하세요. 별도 private 포크/의존성을 사용할 때는 CI에서 접근 토큰/Deploy Key를 함께 설정하세요.
 
 ## 로컬 검증
 
