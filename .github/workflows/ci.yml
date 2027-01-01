@@ -19,8 +19,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Guardrails
         run: ./scripts/verify-guardrails.sh
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.101.0"
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: Format
@@ -51,6 +52,16 @@ jobs:
           -F clippy::mem_forget
       - name: Clippy (tests)
         run: cargo clippy --workspace --tests --all-features -- -D warnings
+      - name: Check feature combinations
+        run: |
+          cargo check --workspace --no-default-features
+          cargo check -p web
+          cargo check -p web --features validation
+          cargo check -p telemetry
+          cargo check -p telemetry --features otlp
+          cargo check -p db
+          cargo check -p db --features postgres
+          cargo check -p db --features sqlite
       - name: Test
         run: cargo test --workspace --all-features
       - name: Install cargo-machete
@@ -75,7 +86,7 @@ jobs:
     name: Semgrep Rules
     runs-on: ubuntu-latest
     container:
-      image: semgrep/semgrep:latest
+      image: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
     steps:
       - uses: actions/checkout@v7
       - name: Test custom Semgrep rules
