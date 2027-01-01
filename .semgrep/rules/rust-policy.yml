@@ -58,3 +58,45 @@ rules:
       - pattern: let _ = tokio::spawn(...);
       - pattern: let _ = tokio::task::spawn(...);
       - pattern: let _ = tokio::task::spawn_blocking(...);
+
+  - id: rust-no-tokio-main
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Do not use `#[tokio::main]` (expands to `.expect(...)`). Use
+      `runtime::run` or `runtime::build_runtime` instead.
+    metadata:
+      category: architecture
+    pattern-regex: '(?m)^[ \t]*#\[tokio::main\b'
+
+  - id: rust-no-direct-axum-serve
+    languages: [rust]
+    severity: ERROR
+    message: >
+      Do not call `axum::serve` directly. Use `web::serve` or
+      `web::serve_with_shutdown` so timeouts, `/healthz`, JSON 404 fallback,
+      W3C trace extraction, and graceful shutdown are consistently applied.
+    metadata:
+      category: architecture
+    paths:
+      exclude:
+        - "crates/web/**"
+    pattern: axum::serve(...)
+
+  - id: rust-no-direct-env-var
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid reading environment variables directly outside `main.rs`.
+      Parse typed configuration once at startup and pass it explicitly.
+    metadata:
+      category: architecture
+    paths:
+      exclude:
+        - "**/main.rs"
+        - "**/tests/**"
+    pattern-either:
+      - pattern: std::env::var(...)
+      - pattern: std::env::var_os(...)
+      - pattern: env::var(...)
+      - pattern: env::var_os(...)

@@ -36,6 +36,8 @@ impl Default for RuntimeConfig {
 /// Errors produced by [`build_runtime`], [`run`], or [`shutdown_signal`].
 #[derive(Debug)]
 pub enum Error {
+    /// Configured `worker_threads` was set to zero.
+    InvalidWorkerThreads,
     /// Failed to construct the Tokio runtime.
     Build(std::io::Error),
     /// Failed to register or await an OS termination signal.
@@ -45,6 +47,9 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidWorkerThreads => {
+                f.write_str("runtime worker_threads must be greater than zero")
+            }
             Self::Build(err) => write!(f, "failed to build tokio runtime: {err}"),
             Self::Signal(err) => write!(f, "failed to listen for shutdown signal: {err}"),
         }
@@ -55,6 +60,7 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Build(err) | Self::Signal(err) => Some(err),
+            Self::InvalidWorkerThreads => None,
         }
     }
 }
@@ -63,12 +69,16 @@ impl std::error::Error for Error {
 ///
 /// # Errors
 ///
-/// Returns [`Error::Build`] if Tokio fails to initialize the runtime.
+/// Returns [`Error::InvalidWorkerThreads`] if `worker_threads` is `Some(0)`, or
+/// [`Error::Build`] if Tokio fails to initialize the runtime.
 pub fn build_runtime(config: &RuntimeConfig) -> Result<tokio::runtime::Runtime, Error> {
     let mut builder = tokio::runtime::Builder::new_multi_thread();
     builder.thread_name(&config.thread_name);
 
     if let Some(threads) = config.worker_threads {
+        if threads == 0 {
+            return Err(Error::InvalidWorkerThreads);
+        }
         builder.worker_threads(threads);
     }
     if config.enable_io {
@@ -216,6 +226,18 @@ pub async fn shutdown_signal() -> Result<(), Error> {
 )]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zero_worker_threads_is_rejected() {
+        let config = RuntimeConfig {
+            worker_threads: Some(0),
+            ..RuntimeConfig::default()
+        };
+        assert!(matches!(
+            build_runtime(&config),
+            Err(Error::InvalidWorkerThreads)
+        ));
+    }
 
     #[test]
     fn run_executes_async_future() {

@@ -3,18 +3,27 @@ set -euo pipefail
 
 # Sync (or verify drift of) managed rust-kit guardrails into a target Rust repo.
 #
+# Preserves consumer-added local rules (e.g., `.semgrep/rules/local-*.yml`) and
+# skips overwriting customizable policy files (`deny.toml`, `.gitleaks.toml`,
+# `.semgrepignore`) unless `--force` is passed (writes `<file>.rust-kit-new`).
+#
 # Usage:
 #   ./scripts/sync-rules.sh <target-repo-dir>
+#   ./scripts/sync-rules.sh --force <target-repo-dir>
 #   ./scripts/sync-rules.sh --check <target-repo-dir>
 
 CHECK_ONLY=0
+FORCE=0
 if [[ $# -eq 2 && "$1" == "--check" ]]; then
     CHECK_ONLY=1
     TARGET_ARG="$2"
-elif [[ $# -eq 1 && "$1" != "--check" ]]; then
+elif [[ $# -eq 2 && "$1" == "--force" ]]; then
+    FORCE=1
+    TARGET_ARG="$2"
+elif [[ $# -eq 1 && "$1" != "--check" && "$1" != "--force" ]]; then
     TARGET_ARG="$1"
 else
-    echo "Usage: $0 [--check] <target-repo-dir>" >&2
+    echo "Usage: $0 [--check|--force] <target-repo-dir>" >&2
     exit 1
 fi
 
@@ -26,20 +35,23 @@ if [[ "$KIT_ROOT" == "$TARGET_DIR" ]]; then
     exit 1
 fi
 
-COPY_FILES=(
+MANAGED_FILES=(
     ".rust-kit-version"
     "rust-toolchain.toml"
     "rustfmt.toml"
     "clippy.toml"
-    "deny.toml"
-    ".gitleaks.toml"
-    ".semgrepignore"
     "justfile"
     "docs/rules.md"
     "scripts/verify-guardrails.sh"
 )
 
-COPY_DIRS=(
+CUSTOMIZABLE_FILES=(
+    "deny.toml"
+    ".gitleaks.toml"
+    ".semgrepignore"
+)
+
+MANAGED_DIRS=(
     ".githooks"
     ".semgrep"
     "rules"
@@ -47,7 +59,7 @@ COPY_DIRS=(
 
 if [[ "$CHECK_ONLY" -eq 1 ]]; then
     drifted=0
-    for rel in "${COPY_FILES[@]}"; do
+    for rel in "${MANAGED_FILES[@]}"; do
         if [[ ! -f "$TARGET_DIR/$rel" ]]; then
             echo "[sync-rules --check] MISSING: $rel" >&2
             drifted=$((drifted + 1))
@@ -56,15 +68,33 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
             drifted=$((drifted + 1))
         fi
     done
-    for rel in "${COPY_DIRS[@]}"; do
-        if [[ ! -d "$TARGET_DIR/$rel" ]]; then
-            echo "[sync-rules --check] MISSING dir: $rel" >&2
+
+    for rel in "${CUSTOMIZABLE_FILES[@]}"; do
+        if [[ ! -f "$TARGET_DIR/$rel" ]]; then
+            echo "[sync-rules --check] MISSING: $rel" >&2
             drifted=$((drifted + 1))
-        elif ! diff -rq "$KIT_ROOT/$rel" "$TARGET_DIR/$rel" >/dev/null 2>&1; then
-            echo "[sync-rules --check] DRIFTED dir: $rel" >&2
-            diff -rq "$KIT_ROOT/$rel" "$TARGET_DIR/$rel" >&2 || true
-            drifted=$((drifted + 1))
+        elif ! cmp -s "$KIT_ROOT/$rel" "$TARGET_DIR/$rel"; then
+            echo "[sync-rules --check] NOTE (customized): $rel differs from rust-kit template" >&2
         fi
+    done
+
+    # Check only files shipped by rust-kit so consumer-added local rules pass cleanly.
+    for dir in "${MANAGED_DIRS[@]}"; do
+        if [[ ! -d "$TARGET_DIR/$dir" ]]; then
+            echo "[sync-rules --check] MISSING dir: $dir" >&2
+            drifted=$((drifted + 1))
+            continue
+        fi
+        while IFS= read -r -d '' src_file; do
+            rel="${src_file#"$KIT_ROOT/"}"
+            if [[ ! -f "$TARGET_DIR/$rel" ]]; then
+                echo "[sync-rules --check] MISSING: $rel" >&2
+                drifted=$((drifted + 1))
+            elif ! cmp -s "$src_file" "$TARGET_DIR/$rel"; then
+                echo "[sync-rules --check] DRIFTED: $rel" >&2
+                drifted=$((drifted + 1))
+            fi
+        done < <(find "$KIT_ROOT/$dir" -type f -print0 | sort -z)
     done
 
     if [[ "$drifted" -gt 0 ]]; then
@@ -80,15 +110,28 @@ echo "Syncing rust-kit guardrails ($(cat "$KIT_ROOT/.rust-kit-version"))"
 echo "  source: $KIT_ROOT"
 echo "  target: $TARGET_DIR"
 
-for rel in "${COPY_FILES[@]}"; do
+for rel in "${MANAGED_FILES[@]}"; do
     mkdir -p "$TARGET_DIR/$(dirname "$rel")"
     cp -f "$KIT_ROOT/$rel" "$TARGET_DIR/$rel"
 done
 
-for rel in "${COPY_DIRS[@]}"; do
-    rm -rf "${TARGET_DIR:?}/$rel"
+for rel in "${CUSTOMIZABLE_FILES[@]}"; do
     mkdir -p "$TARGET_DIR/$(dirname "$rel")"
-    cp -R "$KIT_ROOT/$rel" "$TARGET_DIR/$rel"
+    if [[ ! -f "$TARGET_DIR/$rel" || "$FORCE" -eq 1 ]]; then
+        cp -f "$KIT_ROOT/$rel" "$TARGET_DIR/$rel"
+    elif ! cmp -s "$KIT_ROOT/$rel" "$TARGET_DIR/$rel"; then
+        cp -f "$KIT_ROOT/$rel" "$TARGET_DIR/$rel.rust-kit-new"
+        echo "NOTE: Preserved existing $rel (wrote $rel.rust-kit-new for manual merge; use --force to overwrite)." >&2
+    fi
+done
+
+# Copy managed directory contents file-by-file without deleting consumer-added files.
+for dir in "${MANAGED_DIRS[@]}"; do
+    while IFS= read -r -d '' src_file; do
+        rel="${src_file#"$KIT_ROOT/"}"
+        mkdir -p "$TARGET_DIR/$(dirname "$rel")"
+        cp -f "$src_file" "$TARGET_DIR/$rel"
+    done < <(find "$KIT_ROOT/$dir" -type f -print0 | sort -z)
 done
 
 chmod +x "$TARGET_DIR/.githooks/pre-commit" "$TARGET_DIR/.githooks/pre-push" "$TARGET_DIR/scripts/verify-guardrails.sh"

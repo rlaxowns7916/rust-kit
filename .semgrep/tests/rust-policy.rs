@@ -17,6 +17,7 @@ fn test_env_mutation() {
     std::env::remove_var("KEY");
 
     // ok: rust-no-env-mutation
+    // ruleid: rust-no-direct-env-var
     let _ = std::env::var("KEY");
 }
 
@@ -51,4 +52,21 @@ fn test_detached_spawn() {
 
     // ok: rust-no-detached-spawn
     let _handle = tokio::spawn(async {});
+}
+
+// ruleid: rust-no-tokio-main
+#[tokio::main]
+async fn disallowed_tokio_main() {}
+
+// ok: rust-no-tokio-main
+// Doc comment mentioning `#[tokio::main]` must not trigger.
+
+async fn test_direct_axum_serve(listener: tokio::net::TcpListener, router: axum::Router) {
+    // ruleid: rust-no-direct-axum-serve
+    let _ = axum::serve(listener, router).await;
+}
+
+fn test_direct_env_var_os() {
+    // ruleid: rust-no-direct-env-var
+    let _ = std::env::var_os("KEY");
 }

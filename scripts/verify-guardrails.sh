@@ -99,6 +99,42 @@ for wf in ".github/workflows/ci.yml" ".github/workflows/reusable-ci.yml"; do
     fi
 done
 
+# Verify every real Cargo workspace member inherits `[lints] workspace = true`.
+if [[ -f "Cargo.toml" ]] && command -v cargo >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    if ! python3 - <<'PY'
+import json
+import subprocess
+import sys
+import tomllib
+
+raw = subprocess.check_output(
+    ["cargo", "metadata", "--no-deps", "--format-version", "1"],
+    text=True,
+)
+metadata = json.loads(raw)
+workspace_members = set(metadata.get("workspace_members", []))
+missing = []
+
+for pkg in metadata.get("packages", []):
+    if pkg.get("id") not in workspace_members:
+        continue
+    manifest = pkg["manifest_path"]
+    with open(manifest, "rb") as fh:
+        data = tomllib.load(fh)
+    lints = data.get("lints")
+    if not (isinstance(lints, dict) and lints.get("workspace") is True):
+        missing.append(f"{pkg['name']} ({manifest})")
+
+if missing:
+    for item in missing:
+        print(f"[guardrails] MISSING `[lints] workspace = true` in {item}", file=sys.stderr)
+    sys.exit(1)
+PY
+    then
+        failures=$((failures + 1))
+    fi
+fi
+
 if [[ "$failures" -gt 0 ]]; then
     echo "[guardrails] FAILED with $failures issue(s)." >&2
     exit 1
