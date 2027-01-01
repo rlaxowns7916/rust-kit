@@ -74,3 +74,5 @@
 - 누락·파싱·범위 오류는 **`unwrap()` 없이 부팅 시점에 즉시 실패(Fail-Fast)** 합니다.
 - 비밀번호·토큰·API 키·DB URL 등 비밀값은 **`secrecy::SecretString`** (또는 마스킹된 `Debug`)으로 감싸 로그/트레이스 노출을 차단합니다.
 - 컨테이너 환경은 `envy`/`std::env::var`(+ 로컬 `dotenvy`)로 충분하며, 다중 프로필 파일 병합(`figment`/`config-rs`)이 2~3개 이상 서비스에서 반복될 때 공용 크레이트로 승격합니다.
+- Semgrep `rust-no-direct-env-var` 규칙이 `std::env::var` 호출을 `src/main.rs`로만 제한하므로, `src/config.rs`에는 `Config::from_lookup(impl FnMut(&str) -> Option<String>)` 형태의 순수 파서를 두고 `src/main.rs`에서만 `|k| std::env::var(k).ok()`를 주입합니다.
+- 바이너리 크레이트에서 도메인 모듈과 유닛 테스트가 `-D warnings` 하에서 `dead_code`나 `clippy --lib` 미지원 오류를 내지 않도록, 얇은 `src/lib.rs` + `src/main.rs` 구조를 기본으로 권장합니다.
