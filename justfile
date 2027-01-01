@@ -45,7 +45,11 @@ lint:
         -F clippy::fallible_impl_from \
         -F clippy::get_unwrap \
         -F clippy::dbg_macro \
-        -F clippy::exit
+        -F clippy::exit \
+        -F clippy::await_holding_lock \
+        -F clippy::await_holding_refcell_ref \
+        -F clippy::let_underscore_must_use \
+        -F clippy::mem_forget
     cargo clippy --workspace --tests --all-features -- -D warnings
 
 # Run all workspace tests
