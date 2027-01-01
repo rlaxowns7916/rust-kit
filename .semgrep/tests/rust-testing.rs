@@ -58,4 +58,57 @@ fn allows_asserted_let_else_return_in_tests() {
     let Some(_app_err) = err else {
         return;
     };
+
+    assert!(res.is_err());
+    // ok: rust-test-silent-let-else-return
+    let Err(_err) = res else {
+        return;
+    };
+
+    assert!(value.as_ref().is_some());
+    // ok: rust-test-silent-let-else-return
+    let Some(_v) = value.as_ref() else {
+        return;
+    };
+
+    assert!(holder.0.is_some(), "missing tuple field");
+    // ok: rust-test-silent-let-else-return
+    let Some(_f) = holder.0 else {
+        return;
+    };
+
+    assert!(holder.get_res().is_ok());
+    // ok: rust-test-silent-let-else-return
+    let Ok(_o) = holder.get_res() else {
+        return;
+    };
+
+    assert!(holder.get_res().is_err(), "expected error");
+    // ok: rust-test-silent-let-else-return
+    let Err(_e) = holder.get_res() else {
+        return;
+    };
+}
+
+#[test]
+fn catches_let_else_after_unrelated_assert() {
+    assert!(true);
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_val) = opt else {
+        return;
+    };
+
+    assert!(other.is_ok());
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_val2) = opt else {
+        return;
+    };
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn catches_silent_let_else_in_configured_tokio_test() {
+    // ruleid: rust-test-silent-let-else-return
+    let Ok(_val) = res else {
+        return;
+    };
 }
