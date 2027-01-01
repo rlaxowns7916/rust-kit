@@ -99,16 +99,28 @@ rules:
                   assert!($A.$F.is_some(), ...);
                   let Some($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_some());
+                  assert!($A.as_ref().is_some());
                   let Some($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_some(), ...);
+                  assert!($A.as_ref().is_some(), ...);
                   let Some($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_some());
+                  assert!($A.as_mut().is_some());
                   let Some($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_some(), ...);
+                  assert!($A.as_mut().is_some(), ...);
+                  let Some($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.ok().is_some());
+                  let Some($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.ok().is_some(), ...);
+                  let Some($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.err().is_some());
+                  let Some($VAL) = $B else { return; };
+              - pattern-not-inside: |
+                  assert!($A.err().is_some(), ...);
                   let Some($VAL) = $B else { return; };
               - pattern-not-inside: |
                   assert!($A.0.is_some());
@@ -138,16 +150,16 @@ rules:
                   assert!($A.$F.is_ok(), ...);
                   let Ok($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_ok());
+                  assert!($A.as_ref().is_ok());
                   let Ok($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_ok(), ...);
+                  assert!($A.as_ref().is_ok(), ...);
                   let Ok($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_ok());
+                  assert!($A.as_mut().is_ok());
                   let Ok($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_ok(), ...);
+                  assert!($A.as_mut().is_ok(), ...);
                   let Ok($VAL) = $B else { return; };
               - pattern-not-inside: |
                   assert!($A.0.is_ok());
@@ -177,16 +189,16 @@ rules:
                   assert!($A.$F.is_err(), ...);
                   let Err($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_err());
+                  assert!($A.as_ref().is_err());
                   let Err($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M().is_err(), ...);
+                  assert!($A.as_ref().is_err(), ...);
                   let Err($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_err());
+                  assert!($A.as_mut().is_err());
                   let Err($VAL) = $B else { return; };
               - pattern-not-inside: |
-                  assert!($A.$M(...).is_err(), ...);
+                  assert!($A.as_mut().is_err(), ...);
                   let Err($VAL) = $B else { return; };
               - pattern-not-inside: |
                   assert!($A.0.is_err());

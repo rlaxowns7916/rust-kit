@@ -77,15 +77,17 @@ fn allows_asserted_let_else_return_in_tests() {
         return;
     };
 
-    assert!(holder.get_res().is_ok());
+    let ok_res = holder.get_res();
+    assert!(ok_res.is_ok());
     // ok: rust-test-silent-let-else-return
-    let Ok(_o) = holder.get_res() else {
+    let Ok(_o) = ok_res else {
         return;
     };
 
-    assert!(holder.get_res().is_err(), "expected error");
+    let err_res = holder.get_res();
+    assert!(err_res.is_err(), "expected error");
     // ok: rust-test-silent-let-else-return
-    let Err(_e) = holder.get_res() else {
+    let Err(_e) = err_res else {
         return;
     };
 }
@@ -101,6 +103,25 @@ fn catches_let_else_after_unrelated_assert() {
     assert!(other.is_ok());
     // ruleid: rust-test-silent-let-else-return
     let Some(_val2) = opt else {
+        return;
+    };
+
+    let mut values = [1].into_iter();
+    assert!(values.next().is_some());
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_) = values.next() else {
+        return;
+    };
+
+    assert!(holder.get_res().is_ok());
+    // ruleid: rust-test-silent-let-else-return
+    let Ok(_o) = holder.get_res() else {
+        return;
+    };
+
+    assert!(holder.get_res().is_err(), "expected error");
+    // ruleid: rust-test-silent-let-else-return
+    let Err(_e) = holder.get_res() else {
         return;
     };
 }
