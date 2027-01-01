@@ -8,16 +8,17 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 ## Core Workflow
 
 1. Run `just check` before reporting work as complete (use `just build` / `just release` to verify before building).
-   - `semgrep` CLI is **required locally** (`brew install semgrep` or `pipx install semgrep`); `verify-guardrails.sh` and `.githooks/pre-push` fail if it is missing (in CI, the dedicated `Semgrep Rules` job enforces it).
+   - `semgrep` CLI is **required locally** (`brew install semgrep` or `pipx install semgrep`); `verify-guardrails.sh` and `.githooks/pre-push` fail if it is missing (in CI, the dedicated `Semgrep Rules` job enforces it). If `semgrep` is temporarily unavailable locally, verify via Docker: `docker run --rm -v "$(pwd):/src" -w /src semgrep/semgrep semgrep --test --config .semgrep/rules .semgrep/tests` and `semgrep scan --config .semgrep/rules --disable-nosem --error --metrics=off .`.
    - If other optional external CLIs (`cargo-deny`, `gitleaks`) are not installed locally, explicitly note which checks were skipped.
 2. Optionally enable local Git hooks with `just install-hooks` (`.githooks/` warns and skips missing external CLIs; CI enforces all checks).
 3. When changing rules under `rules/` or `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
 4. To sync guardrails into another Rust repository, run `just sync-rules <target-repo-dir>` (`./scripts/sync-rules.sh`).
 5. Format code with `just fmt` (`cargo fmt --all`).
+6. When opening a pull request, follow `.github/pull_request_template.md` sections verbatim (`개요`, `변경 사항`, `영향 범위 / 호환성`, `검증`, `가드레일 체크리스트`) and check only commands actually run.
 
 ## Modular Crates (`crates/`)
 
-- `runtime`: No-panic multi-threaded `tokio` runtime builder, graceful shutdown signal (`Ctrl+C` / `SIGTERM`), and span-propagating isolated task helpers (`join_isolated`, `spawn_isolated`, `spawn_blocking_isolated`).
+- `runtime`: No-panic multi-threaded `tokio` runtime builder, graceful shutdown signal (`Ctrl+C` / `SIGTERM`), non-zero deadline helper (`timeout`), and span-propagating isolated task helpers (`join_isolated`, `spawn_isolated`, `spawn_blocking_isolated`).
 - `telemetry`: OpenTelemetry (W3C `TraceContextPropagator`) + `tracing` subscriber setup (`RUST_LOG`, `Pretty`/`Json`, optional `otlp` feature).
 - `http-client`: `reqwest` client builder backed by `rustls`, mandatory non-zero timeouts, and W3C `traceparent`/`tracestate` outbound injection (`inject_trace_context`, `with_trace_context`).
 - `web`: `axum` server starter (`/healthz`, `ApiResponse`/`ApiError`/`SystemCode` `9xxx` envelope, 404 JSON fallback, optional `validation` feature with `ValidatedJson<T>` via `garde`, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
