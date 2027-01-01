@@ -1,9 +1,9 @@
 # AGENTS.md
 
-This repository is the private **`rust-kit`** monorepo (`kit-version: 0.3.0`):
+This repository is the private **`rust-kit`** monorepo (`kit-version: 0.4.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
-For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, and `rules/error-handling.md`.
+For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, and `rules/guidelines.md`.
 
 ## Core Workflow
 
