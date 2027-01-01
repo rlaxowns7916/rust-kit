@@ -8,7 +8,8 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 ## Core Workflow
 
 1. Run `just check` before reporting work as complete (use `just build` / `just release` to verify before building).
-   - If external CLIs (`cargo-deny`, `semgrep`, `gitleaks`) are not installed locally, run `just check-rust` (includes `guardrails`) and explicitly note which external checks were skipped.
+   - `semgrep` CLI is **required locally** (`brew install semgrep` or `pipx install semgrep`); `verify-guardrails.sh` and `.githooks/pre-push` fail if it is missing (in CI, the dedicated `Semgrep Rules` job enforces it).
+   - If other optional external CLIs (`cargo-deny`, `gitleaks`) are not installed locally, explicitly note which checks were skipped.
 2. Optionally enable local Git hooks with `just install-hooks` (`.githooks/` warns and skips missing external CLIs; CI enforces all checks).
 3. When changing rules under `rules/` or `.semgrep/rules/`, add or update matching tests under `.semgrep/tests/` and run `just semgrep-test`.
 4. To sync guardrails into another Rust repository, run `just sync-rules <target-repo-dir>` (`./scripts/sync-rules.sh`).
