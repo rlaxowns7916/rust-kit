@@ -22,4 +22,4 @@ Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsof
 4. **워커 스레드 블로킹 금지**: 무거운 CPU 계산, `std::fs`, 동기 네트워크/파서 호출은 `runtime::spawn_blocking_isolated`로 분리합니다. 병렬 CPU 계산 2개는 `tokio::join!(runtime::spawn_blocking_isolated(a), runtime::spawn_blocking_isolated(b))`로 기다립니다.
 5. **락 경계**: `.await`를 넘어 동기 락(`std::sync::MutexGuard` 등)을 보유하지 않습니다 (`clippy::await_holding_lock = "deny"`).
 6. **`M-TYPES-SEND` / `M-SERVICES-CLONE`**: 태스크로 넘기는 타입은 `Send`(+ 필요 시 `Sync + 'static`)를 유지하고, 공유 서비스/클라이언트는 `Arc<Inner>` 등 저렴한 `Clone`을 제공합니다.
-7. **태스크 패닉 격리**: `spawn` / `spawn_blocking` / `JoinSet` 경계에서는 항상 `JoinError::is_panic()` (또는 `runtime::join_isolated`)으로 패닉을 감지하고 구조화 로그로 기록합니다. ([`error-handling.md`](error-handling.md) 참조)
+7. **태스크 패닉 격리 및 스팬 전파**: `runtime::spawn_isolated` / `spawn_blocking_isolated`는 호출자의 `tracing` 스팬(OTel `trace_id` 포함)을 자동 전파하고 `JoinError::is_panic()`으로 패닉을 격리합니다. 직접 `spawn` / `JoinSet`을 쓸 때도 스팬 전파와 `is_panic()` 확인을 유지합니다. ([`error-handling.md`](error-handling.md) 참조)

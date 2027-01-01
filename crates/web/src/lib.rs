@@ -8,6 +8,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
 use axum::Router;
+use axum::response::IntoResponse;
 use axum::routing::get;
 use http::{HeaderMap, Request, StatusCode};
 use opentelemetry::global;
@@ -16,6 +17,9 @@ use tokio::net::TcpListener;
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
+
+pub mod response;
+pub use response::{ApiError, ApiResponse, SystemCode};
 
 /// Default request timeout applied to incoming HTTP requests.
 pub const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
@@ -121,6 +125,10 @@ async fn health_handler() -> (StatusCode, &'static str) {
     (StatusCode::OK, "ok")
 }
 
+async fn not_found_handler() -> impl IntoResponse {
+    ApiError::from_system_code(StatusCode::NOT_FOUND, SystemCode::ResourceNotFound)
+}
+
 /// Builds the base [`Router`] with a health endpoint, HTTP tracing linked to
 /// inbound W3C Trace Context headers, and timeout middleware.
 ///
@@ -141,6 +149,7 @@ pub fn base_router(config: &ServerConfig, app_routes: Router) -> Result<Router, 
     let router = Router::new()
         .route(&config.health_path, get(health_handler))
         .merge(app_routes)
+        .fallback(not_found_handler)
         .layer(TraceLayer::new_for_http().make_span_with(make_request_span))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

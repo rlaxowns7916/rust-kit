@@ -7,6 +7,8 @@
 use std::fmt;
 use std::future::Future;
 
+use tracing::Instrument;
+
 /// Configuration for constructing a multi-threaded Tokio runtime.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuntimeConfig {
@@ -148,8 +150,9 @@ pub async fn join_isolated<T>(handle: tokio::task::JoinHandle<T>) -> Result<T, T
     }
 }
 
-/// Runs an async `future` inside a Tokio task boundary so any third-party
-/// panic is isolated and returned as [`TaskError::Panic`].
+/// Runs an async `future` inside a Tokio task boundary, propagating the
+/// caller's active `tracing` span (including OpenTelemetry `trace_id`) and
+/// isolating any third-party panic as [`TaskError::Panic`].
 ///
 /// # Errors
 ///
@@ -160,12 +163,14 @@ where
     F: Future<Output = T> + Send + 'static,
     T: Send + 'static,
 {
-    join_isolated(tokio::spawn(future)).await
+    let span = tracing::Span::current();
+    join_isolated(tokio::spawn(future.instrument(span))).await
 }
 
 /// Runs a blocking closure (such as a synchronous third-party library call) on
-/// Tokio's blocking pool so panics are isolated as [`TaskError::Panic`] without
-/// calling `std::panic::catch_unwind` in application code.
+/// Tokio's blocking pool while preserving the caller's active `tracing` span
+/// (including OpenTelemetry `trace_id`) and isolating panics as
+/// [`TaskError::Panic`] without calling `std::panic::catch_unwind`.
 ///
 /// # Errors
 ///
@@ -176,7 +181,8 @@ where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
 {
-    join_isolated(tokio::task::spawn_blocking(func)).await
+    let span = tracing::Span::current();
+    join_isolated(tokio::task::spawn_blocking(move || span.in_scope(func))).await
 }
 
 /// Waits for a process termination signal (`Ctrl+C`, and `SIGTERM` on Unix).
@@ -259,5 +265,30 @@ mod tests {
             .await
             .expect("normal blocking task should succeed");
         assert_eq!(value, 42);
+    }
+
+    #[tokio::test]
+    async fn spawn_helpers_propagate_current_tracing_span() {
+        let subscriber = tracing_subscriber::fmt().with_test_writer().finish();
+        drop(tracing::subscriber::set_global_default(subscriber));
+
+        let parent = tracing::info_span!("parent_span");
+        let parent_id = parent.id();
+        assert!(parent_id.is_some());
+
+        let (async_child_id, blocking_child_id) = async {
+            let async_id = spawn_isolated(async { tracing::Span::current().id() })
+                .await
+                .expect("async task should succeed");
+            let blocking_id = spawn_blocking_isolated(|| tracing::Span::current().id())
+                .await
+                .expect("blocking task should succeed");
+            (async_id, blocking_id)
+        }
+        .instrument(parent)
+        .await;
+
+        assert_eq!(async_child_id, parent_id);
+        assert_eq!(blocking_child_id, parent_id);
     }
 }
