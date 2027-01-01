@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       run_build:
-        description: "Run release build after all checks pass"
+        description: "Run release build after all Rust checks pass"
         type: boolean
         required: false
         default: true
@@ -21,34 +21,20 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  guardrails:
-    name: Guardrails
+  rust:
+    name: Rust (Guardrails, Fmt, Clippy, Test, Build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: ./scripts/verify-guardrails.sh
-
-  fmt:
-    name: Format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+      - name: Guardrails
+        run: ./scripts/verify-guardrails.sh
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ inputs.rust_toolchain }}
-          components: rustfmt
-      - run: cargo fmt --all -- --check
-
-  clippy:
-    name: Clippy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ inputs.rust_toolchain }}
-          components: clippy
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
       - name: Clippy (production forbid gate)
         run: >-
           cargo clippy --workspace --lib --bins --all-features -- -D warnings
@@ -71,17 +57,17 @@ jobs:
           -F clippy::exit
       - name: Clippy (tests)
         run: cargo clippy --workspace --tests --all-features -- -D warnings
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
+      - name: Test
+        run: cargo test --workspace --all-features
+      - name: Install cargo-machete
+        uses: taiki-e/install-action@v2
         with:
-          toolchain: ${{ inputs.rust_toolchain }}
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace --all-features
+          tool: cargo-machete
+      - name: Check unused dependencies
+        run: cargo machete
+      - name: Build (Release)
+        if: ${{ inputs.run_build }}
+        run: cargo build --workspace --release
 
   deny:
     name: Dependency Policy (cargo-deny)
@@ -118,16 +104,3 @@ jobs:
         env:
           GITLEAKS_CONFIG: .gitleaks.toml
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  build:
-    name: Build (Release)
-    if: ${{ inputs.run_build }}
-    needs: [guardrails, fmt, clippy, test, deny, semgrep, gitleaks]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ inputs.rust_toolchain }}
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo build --workspace --release

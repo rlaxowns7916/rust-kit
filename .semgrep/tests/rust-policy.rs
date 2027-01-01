@@ -41,3 +41,14 @@ fn bare_ignored_test() {}
 // ok: rust-no-bare-ignored-test
 #[ignore = "requires live OTel collector"]
 fn reasoned_ignored_test() {}
+
+fn test_detached_spawn() {
+    // ruleid: rust-no-detached-spawn
+    let _ = tokio::spawn(async {});
+
+    // ruleid: rust-no-detached-spawn
+    let _ = tokio::task::spawn_blocking(|| 1_u32);
+
+    // ok: rust-no-detached-spawn
+    let _handle = tokio::spawn(async {});
+}

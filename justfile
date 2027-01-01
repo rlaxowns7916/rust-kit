@@ -11,6 +11,7 @@ default:
 setup:
     @echo "Checking required tools..."
     @command -v cargo-deny >/dev/null 2>&1 || echo "Install cargo-deny: cargo install --locked cargo-deny (or brew install cargo-deny)"
+    @command -v cargo-machete >/dev/null 2>&1 || echo "Install cargo-machete: cargo install --locked cargo-machete (or brew install cargo-machete)"
     @command -v semgrep >/dev/null 2>&1 || echo "Install semgrep: brew install semgrep (or pipx install semgrep)"
     @command -v gitleaks >/dev/null 2>&1 || echo "Install gitleaks: brew install gitleaks"
 
@@ -54,6 +55,10 @@ test:
 deny:
     cargo deny check
 
+# Check for unused Cargo dependencies
+unused-deps:
+    cargo machete
+
 # Run local Semgrep security and policy rules (no cloud upload, nosemgrep disabled)
 semgrep:
     semgrep scan --config .semgrep/rules --disable-nosem --error --metrics=off .
@@ -78,6 +83,10 @@ guardrails:
 # Sync managed guardrails (rules/, .semgrep/, configs, hooks, justfile) to another repo
 sync-rules target:
     ./scripts/sync-rules.sh "{{target}}"
+
+# Check whether another repo's guardrails have drifted from rust-kit
+sync-rules-check target:
+    ./scripts/sync-rules.sh --check "{{target}}"
 
 # Run the full canonical verification gate (same standard as CI)
 check: guardrails fmt-check lint test deny semgrep semgrep-test secrets

@@ -57,9 +57,13 @@
   - `rust-no-env-mutation` (`ERROR`): `std::env::set_var` / `remove_var` 금지
   - `rust-no-todo-comments` (`ERROR`): `TODO` / `FIXME` / `XXX` / `HACK` 주석 금지 (후속 작업은 이슈로 관리)
   - `rust-no-bare-ignored-test` (`WARNING`): 사유 없는 `#[ignore]` 금지 (`#[ignore = "reason"]` 사용)
+  - `rust-no-detached-spawn` (`WARNING`): `let _ = tokio::spawn(...)` / `spawn_blocking(...)`처럼 `JoinHandle`을 버리는 패턴 경고
 - `ci-security.yml`
   - `gha-script-injection` (`ERROR`): GitHub Actions `run:` 내 신뢰할 수 없는 `github.event.*` / `head_ref` 직접 보간 금지
   - `gha-pull-request-target-checkout` (`ERROR`): `pull_request_target` 워크플로에서 PR head ref 체크아웃 금지
+- `dockerfile-security.yml`
+  - `dockerfile-avoid-latest-tag` (`WARNING`): 베이스 이미지 `:latest` 태그 금지
+  - `dockerfile-avoid-root-user` (`WARNING`): `USER root` / `USER 0` 실행 경고
 
 새 룰을 추가하거나 수정할 때는 반드시 `.semgrep/tests/`에 `// ruleid:` / `// ok:` 케이스를 함께 작성합니다.
 

@@ -4,6 +4,7 @@ name: Test CI
 
 on:
   pull_request:
+  pull_request_target:
 
 jobs:
   bad:
@@ -15,3 +16,9 @@ jobs:
       - run: echo "$PR_TITLE"
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+      # ruleid: gha-pull-request-target-checkout
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      # ok: gha-pull-request-target-checkout
+      - uses: actions/checkout@v7

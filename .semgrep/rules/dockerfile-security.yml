@@ -1,0 +1,22 @@
+# kit-version: 0.4.0
+rules:
+  - id: dockerfile-avoid-latest-tag
+    languages: [dockerfile]
+    severity: WARNING
+    message: >
+      Pin container base images to a specific version tag or SHA digest instead
+      of `:latest` for reproducible builds.
+    metadata:
+      category: reliability
+    pattern-regex: '^FROM\s+\S+:latest(\s|$)'
+
+  - id: dockerfile-avoid-root-user
+    languages: [dockerfile]
+    severity: WARNING
+    message: >
+      Avoid running containers as `root` (`USER root` / `USER 0`). Switch to a
+      dedicated non-root user for the final runtime stage.
+    metadata:
+      category: security
+      cwe: "CWE-250"
+    pattern-regex: '^USER\s+(root|0)(\s|$|:)'
