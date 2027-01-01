@@ -171,6 +171,15 @@ PY
     fi
 fi
 
+# Require semgrep CLI locally so Semgrep rules/tests are always verified before push.
+# In CI (GitHub Actions), the dedicated `Semgrep Rules` container job enforces Semgrep.
+if [[ "${CI:-}" != "true" && "${GITHUB_ACTIONS:-}" != "true" ]]; then
+    if ! command -v semgrep >/dev/null 2>&1; then
+        echo "[guardrails] MISSING required CLI: semgrep (install with: brew install semgrep or pipx install semgrep)" >&2
+        failures=$((failures + 1))
+    fi
+fi
+
 if [[ "$failures" -gt 0 ]]; then
     echo "[guardrails] FAILED with $failures issue(s)." >&2
     exit 1

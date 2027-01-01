@@ -54,3 +54,40 @@ rules:
       - pattern-either:
           - pattern: std::thread::sleep(...)
           - pattern: thread::sleep(...)
+
+  - id: rust-test-silent-let-else-return
+    languages: [rust]
+    severity: WARNING
+    message: >
+      Avoid `let ... else { return; }` in tests without asserting first; if the
+      pattern does not match, the test passes silently (false green). Add
+      `assert!(x.is_some())` / `assert!(r.is_ok())` / `assert!(r.is_err())`
+      before the `let ... else`, or fail explicitly in the `else` branch.
+    metadata:
+      category: reliability
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              #[test]
+              fn $FN(...) {
+                ...
+              }
+          - pattern-inside: |
+              #[tokio::test]
+              async fn $FN(...) {
+                ...
+              }
+      - pattern-either:
+          - pattern: |
+              let Some($VAL) = $EXPR else { return; };
+          - pattern: |
+              let Ok($VAL) = $EXPR else { return; };
+          - pattern: |
+              let Err($VAL) = $EXPR else { return; };
+      - pattern-not-inside: |
+          {
+            ...
+            assert!(...);
+            let $PAT = $EXPR else { return; };
+            ...
+          }
