@@ -36,3 +36,26 @@ async fn avoids_real_clock_and_sleep_in_async_tests() {
     // ok: rust-test-real-clock
     let _mocked = clock.now();
 }
+
+#[test]
+fn avoids_silent_let_else_return_in_tests() {
+    // ruleid: rust-test-silent-let-else-return
+    let Some(_val) = opt else {
+        return;
+    };
+
+    // ruleid: rust-test-silent-let-else-return
+    let Err(_err) = res else {
+        return;
+    };
+}
+
+#[test]
+fn allows_asserted_let_else_return_in_tests() {
+    let err = res.err();
+    assert!(err.is_some(), "expected error, got Ok");
+    // ok: rust-test-silent-let-else-return
+    let Some(_app_err) = err else {
+        return;
+    };
+}

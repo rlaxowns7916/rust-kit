@@ -1,4 +1,4 @@
-# template-version: 0.1.0
+# kit-version: 0.7.0
 rules:
   - id: rust-prefer-expect-over-allow
     languages: [rust]
@@ -73,9 +73,10 @@ rules:
     languages: [rust]
     severity: ERROR
     message: >
-      Do not call `axum::serve` directly. Use `web::serve` or
-      `web::serve_with_shutdown` so timeouts, `/healthz`, JSON 404 fallback,
-      W3C trace extraction, and graceful shutdown are consistently applied.
+      Do not call `axum::serve` directly. Use `web::serve`,
+      `web::serve_with_shutdown`, or `web::serve_base_router` so timeouts,
+      `/healthz`, JSON 404 fallback, W3C trace extraction, and graceful shutdown
+      are consistently applied.
     metadata:
       category: architecture
     paths:
