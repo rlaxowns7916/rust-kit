@@ -6,6 +6,7 @@
 
 use std::fmt;
 use std::future::Future;
+use std::time::Duration;
 
 use tracing::Instrument;
 
@@ -195,6 +196,45 @@ where
     join_isolated(tokio::task::spawn_blocking(move || span.in_scope(func))).await
 }
 
+/// Errors produced by [`timeout`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimeoutError {
+    /// Provided timeout duration was zero.
+    ZeroDuration,
+    /// The future did not complete before the deadline elapsed.
+    Elapsed(Duration),
+}
+
+impl fmt::Display for TimeoutError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ZeroDuration => f.write_str("timeout duration must be greater than zero"),
+            Self::Elapsed(duration) => write!(f, "operation timed out after {duration:?}"),
+        }
+    }
+}
+
+impl std::error::Error for TimeoutError {}
+
+/// Bounds `future` with a mandatory non-zero overall deadline so callers can
+/// enforce end-to-end timeouts without adding a direct `tokio` dependency.
+///
+/// # Errors
+///
+/// Returns [`TimeoutError::ZeroDuration`] if `duration` is zero, or
+/// [`TimeoutError::Elapsed`] if `future` does not complete within `duration`.
+pub async fn timeout<F, T>(duration: Duration, future: F) -> Result<T, TimeoutError>
+where
+    F: Future<Output = T>,
+{
+    if duration.is_zero() {
+        return Err(TimeoutError::ZeroDuration);
+    }
+    tokio::time::timeout(duration, future)
+        .await
+        .map_err(|_| TimeoutError::Elapsed(duration))
+}
+
 /// Waits for a process termination signal (`Ctrl+C`, and `SIGTERM` on Unix).
 ///
 /// # Errors
@@ -312,5 +352,18 @@ mod tests {
 
         assert_eq!(async_child_id, parent_id);
         assert_eq!(blocking_child_id, parent_id);
+    }
+
+    #[tokio::test]
+    async fn timeout_rejects_zero_returns_value_and_expires() {
+        let zero = timeout(Duration::ZERO, async { 1_u32 }).await;
+        assert_eq!(zero, Err(TimeoutError::ZeroDuration));
+
+        let ok = timeout(Duration::from_secs(1), async { 7_u32 }).await;
+        assert_eq!(ok, Ok(7));
+
+        let limit = Duration::from_millis(15);
+        let elapsed = timeout(limit, std::future::pending::<()>()).await;
+        assert_eq!(elapsed, Err(TimeoutError::Elapsed(limit)));
     }
 }
