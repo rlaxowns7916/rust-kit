@@ -99,6 +99,9 @@ check_contains "justfile" '-F clippy::disallowed_types' 'Clippy -F disallowed_ty
 
 for wf in ".github/workflows/ci.yml" ".github/workflows/reusable-ci.yml"; do
     if [[ -f "$wf" ]]; then
+        if [[ "$wf" == ".github/workflows/ci.yml" ]] && grep -qE '^[[:space:]]*uses:[[:space:]]*rlaxowns7916/rust-kit/\.github/workflows/reusable-ci\.yml@main[[:space:]]*$' "$wf"; then
+            continue
+        fi
         check_contains "$wf" '--disable-nosem' 'Semgrep --disable-nosem flag'
         check_contains "$wf" '-F clippy::disallowed_methods' 'Clippy -F disallowed_methods gate'
         check_contains "$wf" '-F clippy::disallowed_macros' 'Clippy -F disallowed_macros gate'
