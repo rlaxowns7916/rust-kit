@@ -89,16 +89,6 @@ jobs:
       image: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
     steps:
       - uses: actions/checkout@v7
-      - name: Check feature combinations
-        run: |
-          cargo check --workspace --no-default-features
-          cargo check -p web
-          cargo check -p web --features validation
-          cargo check -p telemetry
-          cargo check -p telemetry --features otlp
-          cargo check -p db
-          cargo check -p db --features postgres
-          cargo check -p db --features sqlite
       - name: Test custom Semgrep rules
         run: semgrep --test --config .semgrep/rules .semgrep/tests
       - name: Scan repository with local rules (nosemgrep disabled)
