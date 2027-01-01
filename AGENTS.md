@@ -3,7 +3,7 @@
 This repository is the private **`rust-kit`** monorepo (`kit-version: 0.6.0`):
 standard Rust quality/security rules plus modular starter crates that other
 projects and agents pick from on demand.
-For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, and `rules/guidelines.md`.
+For detailed policies and exception procedures, see `docs/rules.md`, `rules/guardrails.md`, `rules/error-handling.md`, `rules/async.md`, `rules/guidelines.md`, and `rules/testing.md`.
 
 ## Core Workflow
 

@@ -1,0 +1,26 @@
+// Semgrep rule test fixture for `.semgrep/rules/rust-testing.yml`.
+// Excluded from normal scans via `.semgrepignore`.
+
+#[test]
+fn avoids_real_clock_in_tests() {
+    // ruleid: rust-test-real-clock
+    let _now = std::time::SystemTime::now();
+
+    // ruleid: rust-test-real-clock
+    let _instant = Instant::now();
+
+    // ruleid: rust-test-real-clock
+    let _utc = chrono::Utc::now();
+
+    // ok: rust-test-real-clock
+    let _mocked = clock.now();
+}
+
+#[test]
+fn avoids_thread_sleep_in_tests() {
+    // ruleid: rust-test-thread-sleep
+    std::thread::sleep(Duration::from_millis(50));
+
+    // ok: rust-test-thread-sleep
+    let _ = rx.try_recv();
+}

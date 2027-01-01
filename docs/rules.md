@@ -3,7 +3,7 @@
 > `kit-version: 0.6.0`
 
 이 문서는 `rust-kit` 저장소 및 여기서 규칙을 가져다 쓰는 모든 Rust 프로젝트의 **공통 품질·보안 규칙과 예외 절차**를 정의합니다.
-동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md), 비동기 패턴은 [`rules/async.md`](../rules/async.md), Microsoft Pragmatic Rust Guidelines 차용/오버라이드 기준은 [`rules/guidelines.md`](../rules/guidelines.md)를 참고하세요.
+동기화 대상 및 업데이트 절차는 [`rules/guardrails.md`](../rules/guardrails.md), 에러/패닉 처리 4원칙은 [`rules/error-handling.md`](../rules/error-handling.md), 비동기 패턴은 [`rules/async.md`](../rules/async.md), 테스트 컨벤션은 [`rules/testing.md`](../rules/testing.md), Microsoft Pragmatic Rust Guidelines 차용/오버라이드 기준은 [`rules/guidelines.md`](../rules/guidelines.md)를 참고하세요.
 요약본은 루트 [`AGENTS.md`](../AGENTS.md)에 두고, 상세 기준은 이 문서에서 관리합니다.
 
 ## 1. 도구별 역할 분리
@@ -65,6 +65,9 @@
 - `dockerfile-security.yml`
   - `dockerfile-avoid-latest-tag` (`WARNING`): 베이스 이미지 `:latest` 태그 금지
   - `dockerfile-avoid-root-user` (`WARNING`): `USER root` / `USER 0` 실행 경고
+- `rust-testing.yml`
+  - `rust-test-real-clock` (`WARNING`): 테스트 내 `SystemTime::now`/`Instant::now`/`Utc::now`/`Local::now` 직접 호출 경고 (MockClock 또는 `tokio::time::pause()` 사용)
+  - `rust-test-thread-sleep` (`WARNING`): 테스트 내 `std::thread::sleep` 경고
 
 새 룰을 추가하거나 수정할 때는 반드시 `.semgrep/tests/`에 `// ruleid:` / `// ok:` 케이스를 함께 작성합니다.
 
