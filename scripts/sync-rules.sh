@@ -50,6 +50,7 @@ CUSTOMIZABLE_FILES=(
     ".gitleaks.toml"
     ".semgrepignore"
     ".github/pull_request_template.md"
+    ".github/zizmor.yml"
 )
 
 MANAGED_DIRS=(

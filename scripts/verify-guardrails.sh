@@ -84,6 +84,13 @@ else
     failures=$((failures + 1))
 fi
 
+# Ensure clippy.toml keeps mandatory no-panic disallow lists (even when customized).
+if [[ -f "clippy.toml" ]]; then
+    check_contains "clippy.toml" '^disallowed-methods[[:space:]]*=' 'clippy.toml disallowed-methods list'
+    check_contains "clippy.toml" '^disallowed-types[[:space:]]*=' 'clippy.toml disallowed-types list'
+    check_contains "clippy.toml" '^disallowed-macros[[:space:]]*=' 'clippy.toml disallowed-macros list'
+fi
+
 # Deep integrity checks on zero-review enforcement flags
 check_contains "justfile" '--disable-nosem' 'Semgrep --disable-nosem flag'
 check_contains "justfile" '-F clippy::disallowed_methods' 'Clippy -F disallowed_methods gate'

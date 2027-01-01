@@ -143,7 +143,9 @@ pub struct BaseRouter(Router);
 /// Builds the base [`BaseRouter`] with a health endpoint, HTTP tracing linked to
 /// inbound W3C Trace Context headers, and timeout middleware.
 ///
-/// Merge application-specific routes onto this router (or pass them to [`serve`]).
+/// Build application-specific routes as a [`Router`] first and pass them via
+/// `app_routes` (or pass them directly to [`serve`]). [`BaseRouter`] is opaque
+/// so callers cannot bypass the default middleware stack.
 ///
 /// # Errors
 ///
