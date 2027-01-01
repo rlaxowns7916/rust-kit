@@ -2,7 +2,7 @@
 
 > `kit-version: 0.4.0`
 
-Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/)의 비동기 원칙(`M-ASYNC-FN`, `M-ASYNC-STACK-SIZE`)을 `rust-kit`의 no-panic 기준에 맞춰 정리한 규칙입니다.
+Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsoft.github.io/rust-guidelines/)의 비동기 원칙(`M-ASYNC-FN`, `M-ASYNC-STACK-SIZE`, `M-YIELD-POINTS`, `M-TYPES-SEND`, `M-SERVICES-CLONE`)을 `rust-kit`의 no-panic 기준에 맞춰 정리한 규칙입니다.
 
 ## 비동기 패턴 선택 기준
 
@@ -18,6 +18,8 @@ Tokio 공식 튜토리얼 패턴과 [Pragmatic Rust Guidelines](https://microsof
 
 1. **`M-ASYNC-FN`**: 공개 비동기 API는 트레이트 제약이나 스택 크기 최적화가 필요한 경우를 제외하면 `fn -> impl Future`보다 `async fn`을 우선합니다.
 2. **`M-ASYNC-STACK-SIZE`**: 핫 패스의 큰 future는 `Box::pin` 또는 하위 함수 분리로 스택/task 크기를 줄입니다.
-3. **워커 스레드 블로킹 금지**: 무거운 CPU 계산, `std::fs`, 동기 네트워크/파서 호출은 `runtime::spawn_blocking_isolated`로 분리합니다.
-4. **락 경계**: `.await`를 넘어 동기 락(`std::sync::MutexGuard` 등)을 보유하지 않습니다 (`clippy::await_holding_lock = "deny"`).
-5. **태스크 패닉 격리**: `spawn` / `spawn_blocking` / `JoinSet` 경계에서는 항상 `JoinError::is_panic()` (또는 `runtime::join_isolated`)으로 패닉을 감지하고 구조화 로그로 기록합니다. ([`error-handling.md`](error-handling.md) 참조)
+3. **`M-YIELD-POINTS`**: 오래 도는 비동기 루프는 `tokio::task::yield_now().await` 등 협력적 양보 지점을 두어 다른 태스크의 기아(starvation)를 방지합니다.
+4. **워커 스레드 블로킹 금지**: 무거운 CPU 계산, `std::fs`, 동기 네트워크/파서 호출은 `runtime::spawn_blocking_isolated`로 분리합니다. 병렬 CPU 계산 2개는 `tokio::join!(runtime::spawn_blocking_isolated(a), runtime::spawn_blocking_isolated(b))`로 기다립니다.
+5. **락 경계**: `.await`를 넘어 동기 락(`std::sync::MutexGuard` 등)을 보유하지 않습니다 (`clippy::await_holding_lock = "deny"`).
+6. **`M-TYPES-SEND` / `M-SERVICES-CLONE`**: 태스크로 넘기는 타입은 `Send`(+ 필요 시 `Sync + 'static`)를 유지하고, 공유 서비스/클라이언트는 `Arc<Inner>` 등 저렴한 `Clone`을 제공합니다.
+7. **태스크 패닉 격리**: `spawn` / `spawn_blocking` / `JoinSet` 경계에서는 항상 `JoinError::is_panic()` (또는 `runtime::join_isolated`)으로 패닉을 감지하고 구조화 로그로 기록합니다. ([`error-handling.md`](error-handling.md) 참조)
