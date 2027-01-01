@@ -10,7 +10,7 @@ publish.workspace = true
 [features]
 default = []
 postgres = ["sqlx/postgres"]
-sqlite = ["sqlx/sqlite"]
+sqlite = ["sqlx/sqlite-bundled"]
 macros = ["sqlx/macros"]
 
 [dependencies]

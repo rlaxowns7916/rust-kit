@@ -68,15 +68,15 @@ impl DbConfig {
         if self.acquire_timeout.is_zero() {
             return Err(Error::InvalidAcquireTimeout);
         }
-        if let Some(idle) = self.idle_timeout {
-            if idle.is_zero() {
-                return Err(Error::InvalidIdleTimeout);
-            }
+        if let Some(idle) = self.idle_timeout
+            && idle.is_zero()
+        {
+            return Err(Error::InvalidIdleTimeout);
         }
-        if let Some(lifetime) = self.max_lifetime {
-            if lifetime.is_zero() {
-                return Err(Error::InvalidMaxLifetime);
-            }
+        if let Some(lifetime) = self.max_lifetime
+            && lifetime.is_zero()
+        {
+            return Err(Error::InvalidMaxLifetime);
         }
         Ok(())
     }

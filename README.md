@@ -11,7 +11,7 @@ Spring의 starter 구조처럼 공통 **규칙·보안·CI 표준**과 재사용
 | **`telemetry`** | OpenTelemetry (`W3C TraceContextPropagator`) + `tracing` 구조화 로깅 (`RUST_LOG`, `Pretty`/`Json`, `current_trace_id()`, 선택 `otlp` feature) | `opentelemetry`, `opentelemetry_sdk`, `tracing-opentelemetry`, `tracing-subscriber`, (`opentelemetry-otlp`) |
 | **`http-client`** | `rustls` 기반, 0이 아닌 timeout 필수 `reqwest::Client` 빌더 + 아웃바운드 `traceparent`/`tracestate` 주입 | `reqwest`, `opentelemetry`, `tracing-opentelemetry` |
 | **`web`** | `axum` 서버 스타터 (`/healthz`, `ApiResponse`/`ApiError`/`SystemCode` 응답 봉투, 404 JSON fallback, 선택 `validation` feature의 `ValidatedJson<T>`, 인바운드 `traceparent`/`tracestate` 추출, HTTP tracing, request timeout, graceful shutdown) | `axum`, `tower-http`, `serde`, (`garde`), `opentelemetry`, `tracing-opentelemetry`, `runtime`, `tokio` |
-| **`db`** | `sqlx` (`0.8.x`, `rustls`) 커넥션 풀 스타터 (0이 아닌 풀 타임아웃 필수, URL 미로깅, 선택 `postgres`/`sqlite`/`macros` feature, 마이그레이션·readiness ping 헬퍼) | `sqlx`, `tracing` |
+| **`db`** | `sqlx` (`0.9.x`, `rustls` native roots) 커넥션 풀 스타터 (0이 아닌 풀 타임아웃 필수, URL 미로깅, 선택 `postgres`/`sqlite`/`macros` feature, 마이그레이션·readiness ping 헬퍼) | `sqlx`, `tracing` |
 
 ## 포함된 표준 규칙·도구
 

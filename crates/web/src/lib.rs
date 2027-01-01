@@ -217,10 +217,10 @@ pub async fn serve(config: &ServerConfig, app_routes: Router) -> Result<(), Erro
     })
     .await;
 
-    if serve_result.is_ok() {
-        if let Ok(Err(signal_err)) = signal_task.await {
-            return Err(Error::Shutdown(signal_err));
-        }
+    if serve_result.is_ok()
+        && let Ok(Err(signal_err)) = signal_task.await
+    {
+        return Err(Error::Shutdown(signal_err));
     }
 
     serve_result

@@ -20,7 +20,7 @@ For detailed policies and exception procedures, see `docs/rules.md`, `rules/guar
 - `telemetry`: OpenTelemetry (W3C `TraceContextPropagator`) + `tracing` subscriber setup (`RUST_LOG`, `Pretty`/`Json`, optional `otlp` feature).
 - `http-client`: `reqwest` client builder backed by `rustls`, mandatory non-zero timeouts, and W3C `traceparent`/`tracestate` outbound injection (`inject_trace_context`, `with_trace_context`).
 - `web`: `axum` server starter (`/healthz`, `ApiResponse`/`ApiError`/`SystemCode` `9xxx` envelope, 404 JSON fallback, optional `validation` feature with `ValidatedJson<T>` via `garde`, inbound W3C `traceparent`/`tracestate` extraction, HTTP tracing, request timeout, graceful shutdown).
-- `db`: `sqlx` (`0.8.x`, `rustls`) database pool starter with mandatory non-zero timeouts, credential-free pool logging, optional `postgres`/`sqlite`/`macros` features, migration helpers, and `SELECT 1` readiness pings.
+- `db`: `sqlx` (`0.9.x`, `rustls` with native roots) database pool starter with mandatory non-zero timeouts, credential-free pool logging, optional `postgres`/`sqlite`/`macros` features, migration helpers, and `SELECT 1` readiness pings.
 - Keep each starter crate focused, minimal, and free of unrelated dependencies. Inherit workspace metadata and lints (`[lints] workspace = true`).
 
 ## Non-Negotiable Rules
