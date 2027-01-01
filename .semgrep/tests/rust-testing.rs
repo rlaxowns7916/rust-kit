@@ -64,6 +64,30 @@ fn allows_asserted_let_else_return_in_tests() {
     let Err(_err) = res else {
         return;
     };
+
+    assert!(value.as_ref().is_some());
+    // ok: rust-test-silent-let-else-return
+    let Some(_v) = value.as_ref() else {
+        return;
+    };
+
+    assert!(holder.0.is_some(), "missing tuple field");
+    // ok: rust-test-silent-let-else-return
+    let Some(_f) = holder.0 else {
+        return;
+    };
+
+    assert!(holder.get_res().is_ok());
+    // ok: rust-test-silent-let-else-return
+    let Ok(_o) = holder.get_res() else {
+        return;
+    };
+
+    assert!(holder.get_res().is_err(), "expected error");
+    // ok: rust-test-silent-let-else-return
+    let Err(_e) = holder.get_res() else {
+        return;
+    };
 }
 
 #[test]
