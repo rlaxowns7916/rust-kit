@@ -75,9 +75,11 @@ async fn trace_id_propagates_from_web_inbound_to_http_client_outbound() {
     init_test_tracing();
 
     let captured = Arc::new(Mutex::new(None));
-    let upstream_router = Router::new()
+    let upstream_routes = Router::new()
         .route("/echo", get(upstream_handler))
         .with_state(Arc::clone(&captured));
+    let upstream_router =
+        web::base_router(&web::ServerConfig::default(), upstream_routes).expect("upstream router");
     let upstream_listener = TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind upstream");

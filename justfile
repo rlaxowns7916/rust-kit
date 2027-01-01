@@ -54,7 +54,11 @@ lint:
 
 # Run all workspace tests
 test:
-    cargo test --workspace --all-features
+    cargo test --workspace --all-features --locked
+
+# Measure line coverage via cargo-llvm-cov
+cov:
+    cargo llvm-cov --workspace --all-features --locked --summary-only
 
 # Run mutation testing to measure test effectiveness
 mutants:

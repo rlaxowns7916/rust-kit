@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: "ko-KR"
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!Cargo.lock"
+    - "!.semgrep/tests/**"
+  path_instructions:
+    - path: "crates/**/*.rs"
+      instructions: |
+        - `AGENTS.md` 및 `rules/`의 zero-review / no-panic 기준을 우선 적용해 주세요.
+        - 프로덕션 코드의 `unwrap()`, `expect()`, `panic!()`, `assert*!()`, 직접 인덱싱/슬라이싱, `std::panic::catch_unwind`, `#[allow(clippy::...)]`, `unsafe` 사용 여부를 확인해 주세요.
+        - 외부 라이브러리 호출에서 패닉 전파가 발생할 수 있는 경계는 `runtime::spawn_isolated` / `spawn_blocking_isolated` 격리 여부를 점검해 주세요.
+        - `web` 크레이트 변경 시 `BaseRouter`를 통한 공통 HTTP 정책 우회 가능성과 `ApiResponse`/`ApiError`/`SystemCode` 규약 일관성을 확인해 주세요.
+        - `db` / `http-client` / `runtime` 설정 변경 시 0/유효하지 않은 값의 부팅·생성 시점 검증 및 비밀값(URL·토큰) 미로깅 여부를 확인해 주세요.
+        - 경계조건 누락, 비동기 락 보유, 테스트의 실제 시계/전역 상태 경합(flaky) 가능성에 집중해 리뷰해 주세요.
+    - path: ".github/workflows/*.yml"
+      instructions: |
+        - `ci.yml`과 `reusable-ci.yml`의 필수 가드레일 플래그(`--disable-nosem`, `-F clippy::disallowed_*`) 일관성을 확인해 주세요.
+        - `GITHUB_TOKEN` 권한 최소 원칙, `pull_request_target` 안전성, `env:`를 통한 쉘 인젝션 방지를 확인해 주세요.
+    - path: "scripts/*.sh"
+      instructions: |
+        - `sync-rules.sh`는 소비자 로컬 커스터마이즈 파일(`clippy.toml`, `justfile`, `deny.toml`, `.gitleaks.toml`, `.semgrepignore`, `.github/pull_request_template.md`)과 `local-*` 규칙을 덮어쓰거나 삭제하지 않아야 합니다.
+        - `verify-guardrails.sh`는 실제 workspace 멤버의 `[lints] workspace = true` 상속과 `[profile.*] panic = "abort"` 차단을 유지해야 합니다.
+    - path: "rules/**/*.md"
+      instructions: |
+        - 정적 도구(Clippy/Semgrep)로 이미 강제되는 규칙과 중복되지 않는지, `.rust-kit-version` 갱신 여부를 확인해 주세요.
+
+chat:
+  auto_reply: true

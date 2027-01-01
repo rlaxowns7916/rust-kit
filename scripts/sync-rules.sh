@@ -39,16 +39,18 @@ MANAGED_FILES=(
     ".rust-kit-version"
     "rust-toolchain.toml"
     "rustfmt.toml"
-    "clippy.toml"
-    "justfile"
     "docs/rules.md"
     "scripts/verify-guardrails.sh"
 )
 
 CUSTOMIZABLE_FILES=(
+    "clippy.toml"
+    "justfile"
     "deny.toml"
     ".gitleaks.toml"
     ".semgrepignore"
+    ".github/pull_request_template.md"
+    ".github/zizmor.yml"
 )
 
 MANAGED_DIRS=(

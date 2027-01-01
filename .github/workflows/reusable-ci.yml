@@ -24,20 +24,30 @@ jobs:
   rust:
     name: Rust (Guardrails, Fmt, Clippy, Test, Build)
     runs-on: ubuntu-latest
+    outputs:
+      coverage: ${{ steps.cov.outputs.coverage }}
     steps:
       - uses: actions/checkout@v7
       - name: Guardrails
         run: ./scripts/verify-guardrails.sh
+      - name: Lint GitHub Actions workflows (actionlint)
+        uses: raven-actions/actionlint@v2
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ inputs.rust_toolchain }}
-          components: rustfmt, clippy
+          components: rustfmt, clippy, llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
+      - name: Install CI tools (cargo-machete, cargo-llvm-cov, zizmor)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-machete,cargo-llvm-cov,zizmor
+      - name: Scan GitHub Actions workflows (zizmor)
+        run: zizmor --offline --config .github/zizmor.yml --persona regular --min-severity high .github/workflows
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy (production forbid gate)
         run: >-
-          cargo clippy --workspace --lib --bins --all-features -- -D warnings
+          cargo clippy --workspace --lib --bins --all-features --locked -- -D warnings
           -F clippy::disallowed_methods
           -F clippy::disallowed_macros
           -F clippy::disallowed_types
@@ -60,20 +70,22 @@ jobs:
           -F clippy::let_underscore_must_use
           -F clippy::mem_forget
       - name: Clippy (tests)
-        run: cargo clippy --workspace --tests --all-features -- -D warnings
+        run: cargo clippy --workspace --tests --all-features --locked -- -D warnings
       - name: Check without default features
-        run: cargo check --workspace --no-default-features
-      - name: Test
-        run: cargo test --workspace --all-features
-      - name: Install cargo-machete
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-machete
+        run: cargo check --workspace --no-default-features --locked
+      - name: Test & Coverage (cargo-llvm-cov)
+        id: cov
+        run: |
+          cargo llvm-cov --workspace --all-features --locked --json --summary-only --output-path target/coverage-summary.json
+          cargo test --doc --workspace --all-features --locked
+          LINE_PCT="$(python3 -c 'import json; d=json.load(open("target/coverage-summary.json")); print("{:.1f}".format(d["data"][0]["totals"]["lines"]["percent"]))')"
+          echo "coverage=${LINE_PCT}%" >> "$GITHUB_OUTPUT"
+          echo "Line coverage: ${LINE_PCT}%"
       - name: Check unused dependencies
         run: cargo machete
       - name: Build (Release)
         if: ${{ inputs.run_build }}
-        run: cargo build --workspace --release
+        run: cargo build --workspace --release --locked
 
   deny:
     name: Dependency Policy (cargo-deny)
