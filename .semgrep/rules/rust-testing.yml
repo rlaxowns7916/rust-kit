@@ -10,11 +10,17 @@ rules:
     metadata:
       category: reliability
     patterns:
-      - pattern-inside: |
-          #[test]
-          fn $FN(...) {
-            ...
-          }
+      - pattern-either:
+          - pattern-inside: |
+              #[test]
+              fn $FN(...) {
+                ...
+              }
+          - pattern-inside: |
+              #[tokio::test]
+              async fn $FN(...) {
+                ...
+              }
       - pattern-either:
           - pattern: std::time::SystemTime::now()
           - pattern: SystemTime::now()
@@ -34,11 +40,17 @@ rules:
     metadata:
       category: reliability
     patterns:
-      - pattern-inside: |
-          #[test]
-          fn $FN(...) {
-            ...
-          }
+      - pattern-either:
+          - pattern-inside: |
+              #[test]
+              fn $FN(...) {
+                ...
+              }
+          - pattern-inside: |
+              #[tokio::test]
+              async fn $FN(...) {
+                ...
+              }
       - pattern-either:
           - pattern: std::thread::sleep(...)
           - pattern: thread::sleep(...)

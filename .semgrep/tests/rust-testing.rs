@@ -24,3 +24,15 @@ fn avoids_thread_sleep_in_tests() {
     // ok: rust-test-thread-sleep
     let _ = rx.try_recv();
 }
+
+#[tokio::test]
+async fn avoids_real_clock_and_sleep_in_async_tests() {
+    // ruleid: rust-test-real-clock
+    let _now = std::time::Instant::now();
+
+    // ruleid: rust-test-thread-sleep
+    std::thread::sleep(Duration::from_millis(10));
+
+    // ok: rust-test-real-clock
+    let _mocked = clock.now();
+}

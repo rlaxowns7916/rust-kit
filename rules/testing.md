@@ -35,3 +35,10 @@ proptest! {
     }
 }
 ```
+
+## 3. 테스트 실효성 검증 (`cargo-mutants`)
+
+정적 도구는 `proptest!`가 진짜 불변식을 검증하는지 판단할 수 없으므로, **Mutation Testing(`cargo-mutants`)**으로 테스트가 실제 결함을 잡아내는지 주기적으로 측정합니다.
+
+- 로컬 실행: `just mutants`
+- CI 실행: `.github/workflows/mutation.yml` (매주 월요일 03:00 UTC + `workflow_dispatch` 수동 실행 — 일반 PR 시간·쿼터 부담 방지)
