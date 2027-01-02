@@ -161,6 +161,21 @@ pub async fn join_isolated<T>(handle: tokio::task::JoinHandle<T>) -> Result<T, T
     }
 }
 
+/// Spawns an async `future` on the current Tokio runtime with the caller's
+/// active `tracing` span (including OpenTelemetry `trace_id`), returning its
+/// [`tokio::task::JoinHandle`] for long-lived background tasks (e.g., driver
+/// loops). Await the returned handle with [`join_isolated`] to convert panics
+/// and cancellations into [`TaskError`].
+#[must_use]
+pub fn spawn_background<F, T>(future: F) -> tokio::task::JoinHandle<T>
+where
+    F: Future<Output = T> + Send + 'static,
+    T: Send + 'static,
+{
+    let span = tracing::Span::current();
+    tokio::spawn(future.instrument(span))
+}
+
 /// Runs an async `future` inside a Tokio task boundary, propagating the
 /// caller's active `tracing` span (including OpenTelemetry `trace_id`) and
 /// isolating any third-party panic as [`TaskError::Panic`].
@@ -174,8 +189,7 @@ where
     F: Future<Output = T> + Send + 'static,
     T: Send + 'static,
 {
-    let span = tracing::Span::current();
-    join_isolated(tokio::spawn(future.instrument(span))).await
+    join_isolated(spawn_background(future)).await
 }
 
 /// Runs a blocking closure (such as a synchronous third-party library call) on
@@ -352,6 +366,32 @@ mod tests {
 
         assert_eq!(async_child_id, parent_id);
         assert_eq!(blocking_child_id, parent_id);
+    }
+
+    #[tokio::test]
+    async fn spawn_background_propagates_span_and_joins_isolated() {
+        let subscriber = tracing_subscriber::fmt().with_test_writer().finish();
+        drop(tracing::subscriber::set_global_default(subscriber));
+
+        let parent = tracing::info_span!("bg_parent");
+        let parent_id = parent.id();
+        assert!(parent_id.is_some());
+
+        let child_id = async {
+            let handle = spawn_background(async { tracing::Span::current().id() });
+            join_isolated(handle).await.expect("bg task should succeed")
+        }
+        .instrument(parent)
+        .await;
+        assert_eq!(child_id, parent_id);
+
+        let panicking = spawn_background(async {
+            panic!("bg boom");
+        });
+        let err = join_isolated(panicking)
+            .await
+            .expect_err("panicking bg task should return Err");
+        assert_eq!(err, TaskError::Panic(String::from("bg boom")));
     }
 
     #[tokio::test]
