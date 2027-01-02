@@ -48,6 +48,7 @@ CUSTOMIZABLE_FILES=(
     "deny.toml"
     ".gitleaks.toml"
     ".semgrepignore"
+    "WORKFLOW.md"
     ".github/pull_request_template.md"
     ".github/zizmor.yml"
 )
